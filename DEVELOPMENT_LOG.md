@@ -1,8 +1,208 @@
 # DEVELOPMENT_LOG.md
 
-Current phase: **Phase 0 — Project foundation** (complete, awaiting review)
+Current phase: **Phase 1 — Design foundation** (complete, awaiting approval)
 
-## Phase 0 — Project foundation
+## Phase 1 — Design foundation
+
+Completed 7 December 2026. Light theme only. No authentication, Supabase integration,
+focus timer, XP calculation, avatar engine, friend operations or database calls were
+implemented.
+
+### Scope
+
+The visual identity and application shell: desktop sidebar, mobile header and bottom
+tab bar, six responsive screens, a reusable UI component library, a temporary pixel
+avatar preview, isolated preview fixtures, theme preparation and accessibility work.
+
+### Pages delivered
+
+- **Home** (`/`): time-of-day greeting, avatar and level/XP progress, dominant focus
+  hero with timer preview and explanatory modal, four daily statistics, activity
+  heatmap, friends preview and weekly league preview.
+- **Leaderboard** (`/leaderboard`): weekly/daily/friends tabs, Gold league summary,
+  competition period, current rank, top-three podium and full ranking with movement.
+- **Friends** (`/friends`): local search over preview friends, Friends/Requests/
+  Suggested tabs, streak indicators, honest request empty state, suggested friends
+  without dead actions and a recent-activity sidebar.
+- **Avatar studio** (`/avatar`): large live preview, ten starting presets, skin/hair/
+  clothing/background palettes, selected states, reset, and a locked-accessories empty
+  state.
+- **Profile** (`/profile`): identity, joined date, level progress, four lifetime
+  statistics, unlocked/locked achievements and recent sessions.
+- **Settings** (`/settings`): light theme marked active, dark mode marked prepared,
+  notification and account empty states that state what is not connected.
+- **404**: accessible not-found screen inside the shell.
+
+### Reusable components
+
+Buttons (three variants, three sizes), Badge, Card/CardHeader/CardContent, PageHeader,
+PreviewDataBadge, ProgressBar, StatCard, EmptyState, TextField, Tabs with roving focus,
+Dropdown menu, Tooltip, native-dialog Modal, navigation items, Brand mark, PixelAvatar,
+ActivityHeatmap, RankingRow, RankMovement, Podium, ActivityFeed and AchievementCard.
+
+### Design decisions
+
+- **Identity:** quiet paper surfaces and warm neutral structure, with sage as the one
+  living accent and lavender/warm sand reserved for leagues, streaks and rewards. A
+  pixel flower mark and 32×32 character sprites supply the cozy RPG personality
+  without decorating every card.
+- **One loud action:** the home focus hero is the visually dominant element. It opens a
+  modal that plainly says the timer is not connected yet, rather than pretending to
+  start a session.
+- **Fixtures are quarantined:** every sample value lives in
+  `src/fixtures/preview-data.ts`. Fixture-backed screens carry a "Preview data" marker;
+  the avatar carries "Preview sprite". No fixture is written to storage, and no button
+  implies a backend operation.
+- **No fake writes:** friend suggestions have no request buttons, requests show an empty
+  state, avatar changes are not saved and settings has no non-functional toggles.
+- **Avatar preview:** a single canvas sprite with palette swaps and three hair
+  silhouettes establishes the customisation screen. It is explicitly temporary; the
+  layered PNG compositor, inventory and saving belong to Phase 4.
+- **Heatmap:** Monday-start weeks, six-level sage ramp, day detail on hover/focus and
+  arrow-key navigation. Phones show the most recent ten weeks; cells are 16px with an
+  8px gap so the 24px target spacing rule is respected.
+- **Theme architecture:** all UI colours come from `--bloom-*` tokens bridged into
+  Tailwind. Light is the only enabled theme; a future dark block can override tokens
+  without touching components.
+- **No new state libraries yet:** pages use local React state for tabs, search, modal
+  and avatar preview. Zustand, TanStack Query, Framer Motion, Supabase and Zod remain
+  deferred until they have a real job. Motion is CSS-only and respects reduced motion.
+- **Dependencies:** the only runtime addition is `lucide-react`. No icon, date or state
+  utility library was added beyond what the phase needed.
+- **Accessibility tokens:** `ink-subtle` was darkened from `#6B7068` to `#62665E` so
+  secondary text passes AA on both canvas and sunken surfaces. `accent-ink` (`#40603B`)
+  was added for small accent text and a 3:1+ focus outline; `accent-strong` is now
+  reserved for icon and progress fills.
+- **No placeholder pages:** Settings is intentionally honest rather than a bundle of
+  dead controls. Its appearance rows are static status, not switches.
+
+### Notable review fixes
+
+- Contained tooltip bubbles that expanded the 320px page.
+- Made the Friends grid shrink around its tab strip at 320px.
+- Replaced clipped tab strips and the avatar category rail with wrapping/grid layouts.
+- Gave narrow leaderboard rows stacked XP and two-line podium names.
+- Trimmed friend metadata to keep weekly focus time readable.
+- Fit the mobile heatmap to ten weeks and protected keyboard focus from hidden days.
+- Moved skip-link focus onto `main` and changed tooltip triggers from focusable spans to
+  real buttons.
+- Named the secondary settings landmark and exposed the preview account menu via the
+  reusable Dropdown.
+
+### Accessibility and responsive review
+
+- All six pages were reviewed at **320, 375, 768 and 1440px**. None produces horizontal
+  page overflow; the sidebar and mobile tab bar switch at 1024px as intended.
+- Keyboard paths verified in Chromium: skip link to main, tab arrow/Home/End handling,
+  heatmap arrow navigation, dropdown open/arrow/Escape with focus return, modal focus
+  containment, Escape close and focus restoration to Start focus.
+- Semantic/label audit across routes: one `h1` per page, labelled search input, no
+  duplicate ids, no unnamed visible controls, no unlabelled canvases, ordered headings.
+- Empty states reviewed for no search results, no friend requests and locked
+  accessories; the leaderboard and heatmap also have zero-data paths.
+- Loading and error states are intentionally absent: there is no asynchronous data or
+  write path in this phase. They will be defined with the first real query/mutation.
+- Full-page previews were captured locally in `test-results/previews/` (gitignored) at
+  desktop, tablet and mobile widths for visual inspection.
+
+### Important files
+
+- `src/components/layout/`: `AppShell`, `Sidebar`, `MobileHeader`, `MobileNav`,
+  `NavItem`, `Brand`, shared navigation definition.
+- `src/components/ui/`: primitives listed above, including `PixelAvatar`.
+- `src/features/*/pages/`: Home, Leaderboard, Friends, Avatar, Profile, Settings.
+- `src/features/analytics/`: heatmap aggregation and `ActivityHeatmap`.
+- `src/features/avatar/`: avatar types and customisation screen.
+- `src/features/{leaderboard,friends,profile}/`: domain types, rows, podium,
+  achievements and activity feed.
+- `src/fixtures/preview-data.ts`: all clearly marked sample data and avatar presets.
+- `src/lib/`: dates, duration formatting, class names, canvas sprite renderer.
+- `src/styles/tokens.css`, `src/styles/index.css`: colour, shape, motion and theme
+  bridge.
+- `src/app/router.tsx`, `src/app/routes.ts`: nested shell routes and typed paths.
+
+### Tests performed
+
+| Check                           | Command                        | Result                                                                  |
+| ------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
+| Lint                            | `npm run lint`                 | Pass — 0 warnings, 0 errors across 67 files                             |
+| Production build and type-check | `npm run build`                | Pass — JS 385.97 kB (119.19 kB gzip), CSS 35.89 kB (7.70 kB gzip)       |
+| Unit and component tests        | `npm run test`                 | Pass — 9 files, 24 tests                                                |
+| End-to-end                      | `npm run test:e2e`             | Pass — 8 Chromium tests                                                 |
+| Formatting                      | `npm run format:check`         | Pass — all matched files formatted                                      |
+| Responsive review               | Playwright at 320/375/768/1440 | Pass — all six pages, no horizontal page overflow                       |
+| Visual review                   | Local screenshots              | Reviewed desktop, tablet and mobile previews; issues listed above fixed |
+
+Type checking is part of `npm run build` (`tsc -b`). Playwright runs Chromium against
+the Vite dev server. Fresh clones need `npx playwright install chromium` first.
+
+### Phase 1 commits
+
+```text
+166bfa4 chore: add lucide icon library
+7f6c9e9 feat: add core ui primitives
+10ad0fd feat: add accessible form and overlay primitives
+9094477 feat: add preview pixel avatar renderer
+96562bc feat: add isolated preview fixtures
+d8b8acc style: add heatmap intensity tokens
+1ae9bde feat: add activity heatmap
+fe79dbc feat: build application shell and navigation
+fa92845 feat: build home dashboard
+e0bbbff feat: build leaderboard page
+abf7e0f feat: build friends page
+50d9fc0 feat: build avatar studio page
+7f8f811 feat: build profile page
+1cb287f feat: build settings page
+0a6a9fc fix: strengthen contrast, focus rings and mobile chrome
+5a1211b fix: enlarge heatmap touch targets
+27dcfb7 feat: add sidebar account menu
+858fdfb fix: keep tooltips inside narrow viewports
+587ce76 fix: label the secondary navigation landmark
+f64de1e fix: let the friends grid shrink at 320px
+b9ea3f9 test: cover phase 1 behaviour and responsive shell
+c0136fe test: verify layouts at every target breakpoint
+a103570 fix: wrap tab strips on narrow screens
+312db06 fix: show all avatar categories on mobile
+06c49a9 fix: move focus to main when skipping content
+e9ddaa0 fix: expose tooltip triggers as buttons
+47fdb3a test: verify keyboard and empty-state flows
+4a91c19 fix: fit the heatmap preview on phones
+062af74 fix: trim friend metadata on narrow screens
+e4dc623 fix: give narrow ranking rows more room
+bd09fba fix: shorten same-month week ranges
+e6ef97c style: tighten the home league preview copy
+```
+
+Documentation commits for this report follow the code commits. All commits in this
+phase were pushed to `origin/main`; no force-push or history rewrite was used.
+
+### Known issues and limitations
+
+- All dashboard, leaderboard, friend, profile and achievement data is preview fixture
+  data. It must be removed or replaced before production.
+- The avatar is a temporary canvas sprite. No layered art, saving, inventory or unlock
+  rules exist yet.
+- Start focus only opens an explanatory modal. There is no timer engine.
+- Friend search filters fixtures locally. Requests and suggestions have no operations.
+- Leaderboard sorting runs in the browser over fixtures; there is no league service or
+  persistence.
+- Tabs and search state are not reflected in the URL yet. This is a deliberate follow-up
+  when these screens receive real query state.
+- No loading or error states exist because no request is made in this phase.
+- Dark mode is architecturally prepared but not switchable.
+- No CI, hosting or SPA history fallback is configured. Playwright browsers are local to
+  this machine. Build output is not deployed.
+- Git reports LF-to-CRLF warnings on Windows commits; contents are unaffected. No
+  `.gitattributes` normalisation file exists.
+- The app bundle is not route-split yet; revisit when authenticated routes and code-heavy
+  features arrive.
+
+### Next approved task
+
+Phase 2 — authentication and Supabase integration. Awaiting explicit approval; no
+Phase 2 work has started.
+
+## Phase 0 — Project foundation (complete)
 
 ### Scope
 
@@ -94,7 +294,6 @@ The design tokens were also verified in the compiled stylesheet: `--bloom-canvas
 - The `dist/` production bundle is not deployed and the SPA history fallback is not
   configured on a host yet.
 
-### Next approved task
+### Follow-on
 
-Phase 1 — design foundation (application shell, navigation, reusable UI components,
-responsive layouts, primary pages). Awaiting approval.
+Phase 1 was subsequently approved, completed and documented at the top of this file.
