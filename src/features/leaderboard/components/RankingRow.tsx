@@ -1,6 +1,5 @@
-import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
-
 import { PixelAvatar } from '@/components/ui/PixelAvatar'
+import { RankMovement } from '@/features/leaderboard/components/RankMovement'
 import type { LeaderboardEntry } from '@/features/leaderboard/types'
 import { cn } from '@/lib/cn'
 
@@ -9,36 +8,6 @@ export interface RankingRowProps {
   entry: LeaderboardEntry
   isCurrentUser?: boolean
   compact?: boolean
-}
-
-function RankMovement({ previousRank, rank }: { previousRank: number; rank: number }) {
-  const delta = previousRank - rank
-
-  if (delta === 0) {
-    return (
-      <span className="inline-flex text-ink-muted" aria-label="No change in rank">
-        <Minus aria-hidden="true" size={14} />
-      </span>
-    )
-  }
-
-  const movedUp = delta > 0
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-0.5 text-xs font-medium',
-        movedUp ? 'text-accent-strong' : 'text-ink-subtle',
-      )}
-      aria-label={`${movedUp ? 'Up' : 'Down'} ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'place' : 'places'}`}
-    >
-      {movedUp ? (
-        <ArrowUp aria-hidden="true" size={14} />
-      ) : (
-        <ArrowDown aria-hidden="true" size={14} />
-      )}
-      {Math.abs(delta)}
-    </span>
-  )
 }
 
 export function RankingRow({

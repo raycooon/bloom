@@ -5,6 +5,7 @@ import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { paths } from '@/app/routes'
 import { AppShell } from '@/components/layout/AppShell'
 import { HomePage } from '@/features/home/pages/HomePage'
+import { LeaderboardPage } from '@/features/leaderboard/pages/LeaderboardPage'
 
 /**
  * Route table kept separate from the browser router so tests can mount it with a
@@ -16,6 +17,7 @@ export const appRoutes: RouteObject[] = [
     element: <AppShell />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: paths.leaderboard, element: <LeaderboardPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
