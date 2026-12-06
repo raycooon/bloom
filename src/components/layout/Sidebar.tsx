@@ -20,7 +20,9 @@ export function Sidebar() {
       </nav>
 
       <div className="mt-auto flex flex-col gap-3">
-        <NavItem label="Settings" to={paths.settings} icon={Settings} />
+        <nav aria-label="Secondary">
+          <NavItem label="Settings" to={paths.settings} icon={Settings} />
+        </nav>
 
         <div className="rounded-card border border-line bg-surface p-3">
           <Link to={paths.profile} className="flex items-center gap-3 rounded-control">
