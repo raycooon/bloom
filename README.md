@@ -7,25 +7,42 @@ warm interface and no attention-hungry mechanics.
 
 ## Status
 
-Phase 0 — project foundation. The application shell, design system, authentication,
-focus timer and other features arrive in later phases. See
+Phase 1 — design foundation (complete, awaiting review). The responsive shell,
+primary pages and reusable component library are implemented with clearly marked
+preview fixtures. Authentication, Supabase, the focus timer, the avatar engine and
+real social operations are not implemented yet. See
 [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) for the current state.
 
 ## Stack
 
-| Layer                  | Choice                                                         |
-| ---------------------- | -------------------------------------------------------------- |
-| UI                     | React 19, TypeScript (strict), Vite                            |
-| Styling                | Tailwind CSS v4, design tokens in CSS variables                |
-| Routing                | React Router                                                   |
-| Client state           | Zustand (phase 2+)                                             |
-| Server state           | TanStack Query (phase 2+)                                      |
-| Motion and icons       | Framer Motion, Lucide React                                    |
-| Avatar                 | HTML Canvas, layered pixel-art assets                          |
-| Backend                | Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions) |
-| Validation             | Zod                                                            |
-| Linting and formatting | Oxlint, Prettier                                               |
-| Tests                  | Vitest, React Testing Library, Playwright                      |
+| Layer                  | Choice                                                              |
+| ---------------------- | ------------------------------------------------------------------- |
+| UI                     | React 19, TypeScript (strict), Vite                                 |
+| Styling                | Tailwind CSS v4, design tokens in CSS variables                     |
+| Routing                | React Router                                                        |
+| Client state           | Zustand (phase 2+)                                                  |
+| Server state           | TanStack Query (phase 2+)                                           |
+| Motion and icons       | CSS transitions (Framer Motion when a phase needs it), Lucide React |
+| Avatar                 | HTML Canvas preview sprite; layered pixel-art assets in Phase 4     |
+| Backend                | Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions)      |
+| Validation             | Zod                                                                 |
+| Linting and formatting | Oxlint, Prettier                                                    |
+| Tests                  | Vitest, React Testing Library, Playwright                           |
+
+## Screens in this phase
+
+| Route          | Screen        | Current data                                       |
+| -------------- | ------------- | -------------------------------------------------- |
+| `/`            | Dashboard     | Preview fixtures, clearly marked                   |
+| `/leaderboard` | Leaderboard   | Preview league, podium and rankings                |
+| `/friends`     | Friends       | Preview friends, local search, honest empty states |
+| `/avatar`      | Avatar studio | Temporary 32×32 canvas preview sprite              |
+| `/profile`     | Profile       | Preview identity, stats, achievements and sessions |
+| `/settings`    | Settings      | Appearance, notification and account placeholders  |
+
+Every fixture-backed screen renders a "Preview data" or "Preview sprite" marker.
+No page performs writes, authentication, timing or server-side ranking calculations
+yet.
 
 ## Requirements
 
@@ -81,6 +98,7 @@ or any private credential in a `VITE_` variable or in the repository.
 │   │   ├── layout/         # Application shell and navigation (Phase 1)
 │   │   └── ui/             # Reusable primitives (Phase 1)
 │   ├── features/           # Feature modules, one folder per product area
+│   ├── fixtures/           # Isolated Phase 1 preview data, not production data
 │   ├── lib/                # Cross-feature services and utilities
 │   ├── styles/             # Design tokens and global styles
 │   ├── test/               # Test setup and helpers
