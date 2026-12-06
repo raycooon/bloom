@@ -183,6 +183,34 @@ test('mobile shell uses bottom navigation', async ({ page }) => {
   )
 })
 
+test('mobile bottom navigation clears actions, focused controls and final content', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+
+  const mobileNav = page.getByRole('navigation', { name: 'Primary mobile' })
+
+  async function expectAboveNav(locator: import('@playwright/test').Locator, label: string) {
+    const navBox = await mobileNav.boundingBox()
+    const box = await locator.boundingBox()
+    expect(navBox, 'mobile navigation should be visible').not.toBeNull()
+    expect(box, `${label} should be visible`).not.toBeNull()
+    expect(box!.y + box!.height, `${label} should clear the mobile navigation`).toBeLessThanOrEqual(
+      navBox!.y,
+    )
+  }
+
+  const friendsLink = page.getByRole('link', { name: 'View friends' })
+  await friendsLink.focus()
+  await expect(friendsLink).toBeFocused()
+  await expectAboveNav(friendsLink, 'Focused View friends link')
+
+  await page.goto('/avatar')
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expectAboveNav(page.getByRole('button', { name: /Ada/ }), 'Last avatar preset')
+})
+
 test('unknown paths show the not-found page inside the shell', async ({ page }) => {
   await page.goto('/this-page-does-not-exist')
 
