@@ -201,6 +201,8 @@ test('mobile bottom navigation clears actions, focused controls and final conten
     )
   }
 
+  await expectAboveNav(page.getByRole('button', { name: 'Start focus' }), 'Start focus')
+
   const friendsLink = page.getByRole('link', { name: 'View friends' })
   await friendsLink.focus()
   await expect(friendsLink).toBeFocused()

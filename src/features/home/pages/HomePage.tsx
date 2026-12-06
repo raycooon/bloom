@@ -49,8 +49,8 @@ export function HomePage() {
   const greeting = greetingForHour(PREVIEW_NOW.getHours())
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+    <div className="space-y-6 sm:space-y-8">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-5">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight text-balance text-ink sm:text-3xl">
             {greeting}, {PREVIEW_USER.displayName}
@@ -60,9 +60,9 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <PreviewDataBadge />
-          <div className="flex items-center gap-3 rounded-card border border-line bg-surface py-2 pr-4 pl-2">
+          <div className="flex items-center gap-2 rounded-card border border-line bg-surface py-2 pr-3 pl-1.5 sm:gap-3 sm:pr-4 sm:pl-2">
             <PixelAvatar
               look={PREVIEW_USER.look}
               label="Preview avatar for Maya"
