@@ -72,13 +72,13 @@ export function ActivityHeatmap({ days, showLegend = true, className }: Activity
           role="group"
           aria-label="Focus activity heatmap"
           onKeyDown={handleKeyDown}
-          className="flex min-w-max gap-1"
+          className="flex min-w-max gap-2"
         >
           {weeks.map((week) => (
-            <div key={week[0]?.dateKey ?? 'week'} className="flex flex-col gap-1">
+            <div key={week[0]?.dateKey ?? 'week'} className="flex flex-col gap-2">
               {week.map((cell) => {
                 if (!cell.day) {
-                  return <span key={cell.dateKey} aria-hidden="true" className="size-3.5" />
+                  return <span key={cell.dateKey} aria-hidden="true" className="size-4" />
                 }
 
                 const level = levelForMinutes(cell.day.minutes)
@@ -100,7 +100,7 @@ export function ActivityHeatmap({ days, showLegend = true, className }: Activity
                     onMouseEnter={() => setActiveKey(cell.day?.date ?? null)}
                     onClick={() => setActiveKey(cell.day?.date ?? null)}
                     className={cn(
-                      'size-3.5 shrink-0 rounded-[3px] transition-shadow duration-100',
+                      'size-4 shrink-0 rounded-[3px] transition-shadow duration-100',
                       'hover:ring-2 hover:ring-ink/15 focus-visible:ring-2 focus-visible:ring-ink',
                       'data-[active=true]:ring-1 data-[active=true]:ring-ink/40 data-[active=true]:ring-inset',
                       heatTones[level],
