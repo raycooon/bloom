@@ -1,0 +1,5 @@
+-- Local seed data intentionally left empty.
+--
+-- Bloom never seeds demo users or focus history: screens must not present fictional
+-- records as real accounts. Create accounts through the registration screen (or the
+-- Supabase dashboard) when working locally.
