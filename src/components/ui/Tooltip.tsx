@@ -15,12 +15,14 @@ export interface TooltipProps {
  */
 export function Tooltip({ label, children, align = 'center', className }: TooltipProps) {
   return (
-    <span
-      tabIndex={0}
-      aria-label={label}
-      className={cn('group relative inline-flex items-center text-ink-muted', className)}
-    >
-      {children}
+    <span className={cn('group relative inline-flex items-center', className)}>
+      <button
+        type="button"
+        aria-label={label}
+        className="-m-1.5 inline-flex items-center rounded-full p-1.5 text-ink-muted transition-colors duration-150 hover:text-ink"
+      >
+        {children}
+      </button>
       <span
         role="tooltip"
         aria-hidden="true"
