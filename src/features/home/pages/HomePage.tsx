@@ -153,7 +153,7 @@ export function HomePage() {
         <Card>
           <CardHeader
             title="Weekly league"
-            description={`${PREVIEW_LEAGUE.name} league · ${PREVIEW_LEAGUE.weekLabel}`}
+            description={`${PREVIEW_LEAGUE.name} · ${PREVIEW_LEAGUE.weekLabel}`}
             action={
               <Link to={paths.leaderboard} className={inlineLinkClass}>
                 View leaderboard
