@@ -76,7 +76,7 @@ export function FriendsPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <TextField
             id="friend-search"
             name="friend-search"
@@ -182,7 +182,7 @@ export function FriendsPage() {
           </Card>
         </div>
 
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <Card>
             <CardHeader
               title="Friend activity"
