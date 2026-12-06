@@ -75,6 +75,13 @@ ActivityHeatmap, RankingRow, RankMovement, Podium, ActivityFeed and AchievementC
   reserved for icon and progress fills.
 - **No placeholder pages:** Settings is intentionally honest rather than a bundle of
   dead controls. Its appearance rows are static status, not switches.
+- **Browser mark:** the favicon now uses the same 16×16 pixel sprout geometry and
+  palette as the in-app `BloomMark`, without the wordmark. The SVG is the source;
+  `favicon.ico` bundles 16/32/48px PNG entries, with separate 16/32px PNGs and a
+  180px Apple touch icon. The Apple asset is full-bleed green so iOS can apply its own
+  rounded mask without transparent corners. Versioned icon references avoid reusing a
+  cached purple favicon. No web app manifest exists in this phase, so there was no
+  manifest icon list to update.
 
 ### Notable review fixes
 
@@ -139,19 +146,22 @@ ActivityHeatmap, RankingRow, RankMovement, Podium, ActivityFeed and AchievementC
 - `src/lib/`: dates, duration formatting, class names, canvas sprite renderer.
 - `src/styles/tokens.css`, `src/styles/index.css`: colour, shape, motion and theme
   bridge.
+- `public/favicon.svg`, `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`,
+  `apple-touch-icon.png`: the browser and home-screen mark.
 - `src/app/router.tsx`, `src/app/routes.ts`: nested shell routes and typed paths.
 
 ### Tests performed
 
-| Check                           | Command                        | Result                                                                  |
-| ------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| Lint                            | `npm run lint`                 | Pass — 0 warnings, 0 errors across 69 files                             |
-| Production build and type-check | `npm run build`                | Pass — JS 386.07 kB (119.23 kB gzip), CSS 36.23 kB (7.78 kB gzip)       |
-| Unit and component tests        | `npm run test`                 | Pass — 9 files, 24 tests                                                |
-| End-to-end                      | `npm run test:e2e`             | Pass — 9 Chromium tests                                                 |
-| Formatting                      | `npm run format:check`         | Pass — all matched files formatted                                      |
-| Responsive review               | Playwright at 320/375/768/1440 | Pass — all six pages, no horizontal page overflow                       |
-| Visual review                   | Local screenshots              | Reviewed desktop, tablet and mobile previews; issues listed above fixed |
+| Check                           | Command                        | Result                                                                                                                   |
+| ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| Lint                            | `npm run lint`                 | Pass — 0 warnings, 0 errors across 67 files                                                                              |
+| Production build and type-check | `npm run build`                | Pass — JS 386.07 kB (119.23 kB gzip), CSS 36.45 kB (7.79 kB gzip)                                                        |
+| Unit and component tests        | `npm run test`                 | Pass — 9 files, 24 tests                                                                                                 |
+| End-to-end                      | `npm run test:e2e`             | Pass — 9 Chromium tests                                                                                                  |
+| Formatting                      | `npm run format:check`         | Pass — all matched files formatted                                                                                       |
+| Responsive review               | Playwright at 320/375/768/1440 | Pass — all six pages, no horizontal page overflow                                                                        |
+| Visual review                   | Local screenshots              | Reviewed desktop, tablet and mobile previews; issues listed above fixed                                                  |
+| Favicon verification            | Chromium and HTTP asset checks | Pass — all five references resolve; ICO is 16/32/48, PNGs are 16/32/180; three-colour palette and no purple asset remain |
 
 Type checking is part of `npm run build` (`tsc -b`). Playwright runs Chromium against
 the Vite dev server. Fresh clones need `npx playwright install chromium` first.
@@ -194,6 +204,7 @@ e6ef97c style: tighten the home league preview copy
 27c2acd fix: preserve mobile clearance with safe-area padding
 bb5da93 fix: keep focused controls above the mobile navigation
 e8b390c fix: keep the home focus action visible on short phones
+9fd9739 feat: replace the favicon with the Bloom sprout
 ```
 
 Documentation commits for this report follow the code commits. All commits in this

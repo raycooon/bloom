@@ -110,6 +110,20 @@ Rules:
 - **Loading states:** skeletons shaped like the eventual content for cards and lists;
   the timer uses its own placeholder digits, never a spinner over the whole page.
 
+## Brand mark and favicon
+
+- The browser mark is the same 16×16 pixel sprout geometry as the in-app
+  `BloomMark`: a sage rounded square (`accent-soft`), a pixel stem and leaves
+  (`accent-strong`) and a warm centre (`warm`). The wordmark is excluded.
+- `public/favicon.svg` is the vector source. `public/favicon.ico` contains 16, 32 and
+  48px PNG entries; `favicon-16x16.png`, `favicon-32x32.png` and
+  `apple-touch-icon.png` (180px) are rendered at their native sizes rather than
+  downscaled. Small assets use flat colour and no filters, blur or shading.
+- The 180px Apple asset is full-bleed green because iOS applies its own rounded mask;
+  transparent corners would leave dark wedges inside that mask.
+- Icon references carry a version query so a previously cached purple favicon is not
+  reused after the branding update.
+
 ## Motion
 
 - Durations 120–220ms, ease-out for entrances and ease-in for exits. No bounce except
