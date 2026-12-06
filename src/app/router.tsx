@@ -8,6 +8,7 @@ import { AvatarPage } from '@/features/avatar/pages/AvatarPage'
 import { FriendsPage } from '@/features/friends/pages/FriendsPage'
 import { HomePage } from '@/features/home/pages/HomePage'
 import { LeaderboardPage } from '@/features/leaderboard/pages/LeaderboardPage'
+import { ProfilePage } from '@/features/profile/pages/ProfilePage'
 
 /**
  * Route table kept separate from the browser router so tests can mount it with a
@@ -22,6 +23,7 @@ export const appRoutes: RouteObject[] = [
       { path: paths.leaderboard, element: <LeaderboardPage /> },
       { path: paths.friends, element: <FriendsPage /> },
       { path: paths.avatar, element: <AvatarPage /> },
+      { path: paths.profile, element: <ProfilePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
