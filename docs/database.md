@@ -28,17 +28,17 @@ single identity key, which avoids a second source of truth and simplifies RLS.
 
 One row per user, created in the same transaction as the auth user.
 
-| Column           | Type          | Null | Default   | Notes                                                |
-| ---------------- | ------------- | ---- | --------- | ---------------------------------------------------- |
-| `id`             | `uuid`        | no   | —         | PK, FK → `auth.users(id)` on delete cascade          |
-| `username`       | `text`        | no   | —         | Lowercase handle, unique case-insensitively          |
-| `display_name`   | `text`        | no   | —         | 1–40 characters after trimming                       |
-| `avatar_preset`  | `text`        | no   | `'rowan'` | Starting preset id; the Phase 4 renderer reads this  |
-| `avatar_config`  | `jsonb`       | no   | `'{}'`    | Reserved layered configuration; must be an object    |
-| `current_level`  | `integer`     | no   | `1`       | Cached progression; clients cannot write it          |
-| `total_xp`       | `integer`     | no   | `0`       | Cached progression; clients cannot write it          |
-| `created_at`     | `timestamptz` | no   | `now()`   | Account creation time, shown on the profile          |
-| `updated_at`     | `timestamptz` | no   | `now()`   | Maintained by the `set_updated_at` trigger           |
+| Column          | Type          | Null | Default   | Notes                                               |
+| --------------- | ------------- | ---- | --------- | --------------------------------------------------- |
+| `id`            | `uuid`        | no   | —         | PK, FK → `auth.users(id)` on delete cascade         |
+| `username`      | `text`        | no   | —         | Lowercase handle, unique case-insensitively         |
+| `display_name`  | `text`        | no   | —         | 1–40 characters after trimming                      |
+| `avatar_preset` | `text`        | no   | `'rowan'` | Starting preset id; the Phase 4 renderer reads this |
+| `avatar_config` | `jsonb`       | no   | `'{}'`    | Reserved layered configuration; must be an object   |
+| `current_level` | `integer`     | no   | `1`       | Cached progression; clients cannot write it         |
+| `total_xp`      | `integer`     | no   | `0`       | Cached progression; clients cannot write it         |
+| `created_at`    | `timestamptz` | no   | `now()`   | Account creation time, shown on the profile         |
+| `updated_at`    | `timestamptz` | no   | `now()`   | Maintained by the `set_updated_at` trigger          |
 
 Constraints:
 
@@ -54,23 +54,24 @@ Constraints:
 
 Index:
 
-- `profiles_username_unique` on `lower(username)` — the uniqueness authority for
-  registration and the lookup index for future user search. `is_username_available`
-  and the signup trigger both compare with `lower(username)`.
+- `profiles_username_unique` on `lower(username)` — the sole uniqueness authority for
+  registration and the lookup index for future user search. A duplicate handle fails
+  the signup transaction and is surfaced as a username field error; there is no
+  username-availability RPC.
 
 ### `public.user_settings`
 
 One row per user, created with the profile.
 
-| Column                     | Type          | Null | Default                          | Notes                                        |
-| -------------------------- | ------------- | ---- | -------------------------------- | -------------------------------------------- |
-| `user_id`                  | `uuid`        | no   | —                                | PK, FK → `auth.users(id)` on delete cascade  |
-| `timezone`                 | `text`        | no   | `'UTC'`                          | IANA name validated by the app (1–64 chars)  |
-| `profile_visibility`       | `text`        | no   | `'private'`                      | `private` \| `friends` \| `public`           |
-| `show_focus_activity`      | `boolean`     | no   | `false`                          | Opt-in for future friend activity            |
+| Column                     | Type          | Null | Default                           | Notes                                             |
+| -------------------------- | ------------- | ---- | --------------------------------- | ------------------------------------------------- |
+| `user_id`                  | `uuid`        | no   | —                                 | PK, FK → `auth.users(id)` on delete cascade       |
+| `timezone`                 | `text`        | no   | `'UTC'`                           | IANA name validated by the app (1–64 chars)       |
+| `profile_visibility`       | `text`        | no   | `'private'`                       | `private` \| `friends` \| `public`                |
+| `show_focus_activity`      | `boolean`     | no   | `false`                           | Opt-in for future friend activity                 |
 | `notification_preferences` | `jsonb`       | no   | `{"email": false, "inApp": true}` | Object; shape extended in the notifications phase |
-| `created_at`               | `timestamptz` | no   | `now()`                          |                                              |
-| `updated_at`               | `timestamptz` | no   | `now()`                          | Maintained by `set_updated_at`               |
+| `created_at`               | `timestamptz` | no   | `now()`                           |                                                   |
+| `updated_at`               | `timestamptz` | no   | `now()`                           | Maintained by `set_updated_at`                    |
 
 Constraints:
 
@@ -84,22 +85,24 @@ chooses to.
 
 ## Functions and triggers
 
-| Object                                              | Kind             | Purpose                                                                                                                                                                                                       |
-| --------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `public.set_updated_at()`                           | trigger function | Sets `updated_at = now()` on every update of either table.                                                                                                                                                    |
-| `public.handle_new_user()`                          | trigger function | `after insert on auth.users`. Inserts the profile and settings. Validates username format, trims and truncates the display name, defaults progression to level 1 / 0 XP, and derives a unique handle for providers that do not supply one. A failure aborts the whole signup transaction. |
-| `public.is_username_available(candidate text)`      | RPC              | Returns a boolean without exposing any profile rows. Invalid formats return `false`; a signed-in caller's own username does not count as taken.                                                                  |
+| Object                     | Kind             | Purpose                                                                                                                                                                                                                                                                                   |
+| -------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.set_updated_at()`  | trigger function | Sets `updated_at = now()` on every update of either table.                                                                                                                                                                                                                                |
+| `public.handle_new_user()` | trigger function | `after insert on auth.users`. Inserts the profile and settings. Validates username format, trims and truncates the display name, defaults progression to level 1 / 0 XP, and derives a unique handle for providers that do not supply one. A failure aborts the whole signup transaction. |
 
 Security details:
 
 - `handle_new_user` is `security definer` because it writes rows before the new user
   has a session, and it needs to read `auth.users`. It sets `search_path = ''` and
-  fully qualifies every object. Execute is revoked from `public`, `anon` and
-  `authenticated`; only the trigger calls it.
-- `is_username_available` is `security definer` for the existence check across all
-  profiles. It exposes one bit per candidate, never row data, and is granted to `anon`
-  (registration is pre-auth) and `authenticated`.
-- `set_updated_at` is an ordinary invoker function and is also revoked from clients.
+  fully qualifies every object.
+- `set_updated_at` is an ordinary invoker function.
+- **Both trigger functions explicitly revoke EXECUTE from `public`, `anon`,
+  `authenticated` and `service_role`.** A `PUBLIC`-only revoke is not sufficient on
+  Supabase, which also grants EXECUTE directly to the three API roles. Triggers still
+  fire because trigger execution is not gated by EXECUTE privileges; no client role
+  can call the functions directly.
+- No username-availability RPC exists. Registration relies on the unique index, so
+  anonymous callers have no function they can use to probe handles.
 - Client-supplied metadata is untrusted. The trigger reads only `username` and
   `display_name`; XP, level, id and timestamps are never taken from metadata.
 
@@ -108,11 +111,11 @@ Security details:
 RLS is enabled on both tables. Table privileges are revoked from `anon` and
 `authenticated`, then re-granted narrowly.
 
-| Role            | `profiles`                                                                 | `user_settings`                                                         |
-| --------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `anon`          | No table privilege. `is_username_available` RPC only.                      | No table privilege.                                                     |
+| Role            | `profiles`                                                                                 | `user_settings`                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `anon`          | No table privilege and no callable function.                                               | No table privilege.                                                                                                           |
 | `authenticated` | `select` own row; `update` own row, only `display_name`, `avatar_preset`, `avatar_config`. | `select` own row; `update` own row, only `timezone`, `profile_visibility`, `show_focus_activity`, `notification_preferences`. |
-| `service_role`  | Bypasses RLS. Reserved for trusted server work, never shipped to the browser. | Same.                                                                  |
+| `service_role`  | Bypasses RLS. Reserved for trusted server work, never shipped to the browser.              | Same.                                                                                                                         |
 
 Policies combine `TO authenticated` with an ownership predicate:
 
@@ -138,17 +141,17 @@ leak data before the social phase implements the projection deliberately.
 These tables are planned, not created. They are listed so Phase 2 decisions do not
 block them.
 
-| Table               | Key columns and relationships                                                                                                                                        | Indexes / notes                                                                                                          |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `focus_sessions`    | `id`, `user_id → auth.users`, `subject`, `description`, `planned_minutes`, `actual_seconds`, `status`, `started_at`, `completed_at`, `created_at`                    | `(user_id, started_at desc)` for history and heatmaps; partial index on active sessions per user.                        |
-| `xp_transactions`   | `id`, `user_id`, `session_id → focus_sessions`, `amount`, `reason`, `created_at`                                                                                      | `(user_id, created_at desc)` and `(created_at)` for weekly leagues. Ledger is the source of truth for XP.                |
-| `achievements`      | `id` (`text`), `name`, `description`, `criteria` (`jsonb`), `created_at`                                                                                              | Static catalogue; readable by all authenticated users.                                                                   |
-| `user_achievements` | `user_id`, `achievement_id`, `unlocked_at`; PK `(user_id, achievement_id)`                                                                                            | `(user_id, unlocked_at desc)`.                                                                                           |
-| `friendships`       | `user_id`, `friend_id`, `created_at`; PK `(user_id, friend_id)`; check `user_id <> friend_id`                                                                        | Two rows per friendship or a canonical pair function; both columns indexed. RLS restricts to participants.               |
-| `friend_requests`   | `id`, `sender_id`, `receiver_id`, `status`, `created_at`, `responded_at`; unique pending pair                                                                         | Partial unique index on pending requests; `(receiver_id, status)`.                                                       |
-| `cosmetic_items`    | `id`, `category`, `name`, `asset_path`, `unlock_rule` (`jsonb`)                                                                                                       | Static catalogue.                                                                                                        |
-| `user_cosmetics`    | `user_id`, `item_id`, `acquired_at`, `equipped_slot`                                                                                                                  | PK `(user_id, item_id)`; partial unique index per equipped slot.                                                         |
-| `notifications`     | `id`, `user_id`, `type`, `payload` (`jsonb`), `read_at`, `created_at`                                                                                                 | `(user_id, read_at)` and `(user_id, created_at desc)`; retention policy later.                                           |
+| Table               | Key columns and relationships                                                                                                                     | Indexes / notes                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `focus_sessions`    | `id`, `user_id → auth.users`, `subject`, `description`, `planned_minutes`, `actual_seconds`, `status`, `started_at`, `completed_at`, `created_at` | `(user_id, started_at desc)` for history and heatmaps; partial index on active sessions per user.          |
+| `xp_transactions`   | `id`, `user_id`, `session_id → focus_sessions`, `amount`, `reason`, `created_at`                                                                  | `(user_id, created_at desc)` and `(created_at)` for weekly leagues. Ledger is the source of truth for XP.  |
+| `achievements`      | `id` (`text`), `name`, `description`, `criteria` (`jsonb`), `created_at`                                                                          | Static catalogue; readable by all authenticated users.                                                     |
+| `user_achievements` | `user_id`, `achievement_id`, `unlocked_at`; PK `(user_id, achievement_id)`                                                                        | `(user_id, unlocked_at desc)`.                                                                             |
+| `friendships`       | `user_id`, `friend_id`, `created_at`; PK `(user_id, friend_id)`; check `user_id <> friend_id`                                                     | Two rows per friendship or a canonical pair function; both columns indexed. RLS restricts to participants. |
+| `friend_requests`   | `id`, `sender_id`, `receiver_id`, `status`, `created_at`, `responded_at`; unique pending pair                                                     | Partial unique index on pending requests; `(receiver_id, status)`.                                         |
+| `cosmetic_items`    | `id`, `category`, `name`, `asset_path`, `unlock_rule` (`jsonb`)                                                                                   | Static catalogue.                                                                                          |
+| `user_cosmetics`    | `user_id`, `item_id`, `acquired_at`, `equipped_slot`                                                                                              | PK `(user_id, item_id)`; partial unique index per equipped slot.                                           |
+| `notifications`     | `id`, `user_id`, `type`, `payload` (`jsonb`), `read_at`, `created_at`                                                                             | `(user_id, read_at)` and `(user_id, created_at desc)`; retention policy later.                             |
 
 Design rules carried forward:
 
@@ -165,39 +168,68 @@ Design rules carried forward:
 - **Leaderboards query the ledger by week**, so the `xp_transactions` indexes above
   are prerequisites; no weekly totals are stored on `profiles`.
 
-## Applying migrations
+## Applying migrations and running database tests
 
-Requires the Supabase CLI and a project reference. The CLI is not a project
-dependency; use `npx supabase@3.5.0 <command>` or install it globally.
+The Supabase CLI is not a project dependency; use `npx supabase@3.5.0 <command>` or
+install it globally. **CLI 3.x targets the local database by default.** Linked hosted
+operations require `--remote`.
+
+### Local development (Docker required)
 
 ```bash
-# Authenticate once (creates a CLI session, never commit the token)
+npx supabase@3.5.0 start            # local Postgres, Auth, API and Studio
+npx supabase@3.5.0 db reset          # apply migrations and supabase/seed.sql locally
+npx supabase@3.5.0 test db           # run supabase/tests/*.test.sql with pgTAP locally
+```
+
+`db reset` and `test db` without flags never touch the hosted project.
+
+### Linked hosted project
+
+```bash
+# Authenticate once; the CLI stores a token outside the repository.
 npx supabase@3.5.0 login
 
-# Link this repository to the hosted project
+# Link this repository. The database password is entered at the prompt and is not
+# committed, passed through an agent, or written to any tracked file.
 npx supabase@3.5.0 link --project-ref <project-ref>
 
-# Review, then apply every migration in supabase/migrations
-npx supabase@3.5.0 migration list
-npx supabase@3.5.0 db push --dry-run
-npx supabase@3.5.0 db push
+# Review, then apply every migration in supabase/migrations to the hosted database.
+npx supabase@3.5.0 db push --remote --dry-run
+npx supabase@3.5.0 db push --remote
+
+# Hosted pgTAP run. Only meaningful against the database that was just migrated, and
+# only if the pgTAP extension is available on the hosted project.
+npx supabase@3.5.0 test db --remote
 ```
 
-Local development (needs Docker):
-
-```bash
-npx supabase@3.5.0 start
-npx supabase@3.5.0 db reset        # applies migrations and supabase/seed.sql
-npx supabase@3.5.0 test db        # runs supabase/tests/*.test.sql with pgTAP
-```
+If hosted pgTAP is unavailable, verify the policies with the same role-switch and JWT
+claims statements against the hosted database instead. A local pass must never be
+reported as remote RLS verification.
 
 `supabase/seed.sql` is intentionally empty. Do not seed demo accounts or focus
 history: screens must never show fictional records as real ones.
 
+## Email confirmation
+
+Email confirmation is **disabled during development**, so registration returns a
+session immediately and the new account enters the app without leaving the browser.
+Disable it in the hosted dashboard at Authentication → Sign In / Providers → Email →
+Confirm email. Do not change any other auth setting without agreement.
+
+The registration flow still handles the confirmation-required response: when Supabase
+returns no session, the screen asks the user to open the emailed link. That branch is
+kept for the verified flow.
+
+**Before public launch, email confirmation must be enabled**, and only after a custom
+SMTP provider is configured. Supabase's built-in mailer is rate-limited and unsuitable
+for production. At the same time, set the production Site URL and add the production
+`/reset-password` URL to the redirect allow-list.
+
 ## Verifying RLS
 
 `supabase/tests/profiles_rls.test.sql` creates two auth users, switches the Postgres
-role and JWT claims, and asserts:
+role and JWT claims, and asserts 20 behaviours:
 
 - signup creates a profile with a valid username and a settings row;
 - an invalid username aborts signup;
@@ -205,10 +237,11 @@ role and JWT claims, and asserts:
 - a user can update their own display name and privacy settings;
 - a user cannot read or update another user's rows;
 - a user cannot write XP, level or username directly;
+- a user cannot change their profile id or creation timestamp;
 - clients cannot insert profiles;
-- username availability reports taken and free handles correctly;
 - anonymous requests cannot read profiles.
 
 The tests have **not been executed** in this environment because Docker and a Supabase
-project are unavailable. A mocked frontend test never proves RLS. Run `test db` and
-record the result in `DEVELOPMENT_LOG.md` before calling security verified.
+project are unavailable. A mocked frontend test never proves RLS. Run `test db` locally
+or `test db --remote` against the linked project, and record the result in
+`DEVELOPMENT_LOG.md` before calling security verified.
