@@ -126,7 +126,7 @@ ActivityHeatmap, RankingRow, RankMovement, Podium, ActivityFeed and AchievementC
 | Check                           | Command                        | Result                                                                  |
 | ------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
 | Lint                            | `npm run lint`                 | Pass — 0 warnings, 0 errors across 67 files                             |
-| Production build and type-check | `npm run build`                | Pass — JS 385.97 kB (119.19 kB gzip), CSS 35.89 kB (7.70 kB gzip)       |
+| Production build and type-check | `npm run build`                | Pass — JS 385.97 kB (119.19 kB gzip), CSS 35.95 kB (7.71 kB gzip)       |
 | Unit and component tests        | `npm run test`                 | Pass — 9 files, 24 tests                                                |
 | End-to-end                      | `npm run test:e2e`             | Pass — 8 Chromium tests                                                 |
 | Formatting                      | `npm run format:check`         | Pass — all matched files formatted                                      |
