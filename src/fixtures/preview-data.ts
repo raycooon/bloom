@@ -13,6 +13,9 @@ import type { LeaderboardEntry, League, LeaderboardPeriod } from '@/features/lea
 import type { Achievement, SessionPreview } from '@/features/profile/types'
 import { addDays, formatDayLabel, formatWeekRange, startOfWeekMonday, toDateKey } from '@/lib/date'
 
+/** Single preview clock so greetings and sample days agree with each other. */
+export const PREVIEW_NOW = new Date()
+
 export const SKIN_TONES: CosmeticColour[] = [
   { id: 'almond', name: 'Almond', value: '#f2d3b3' },
   { id: 'sand', name: 'Sand', value: '#e3b98f' },
@@ -480,7 +483,7 @@ export const LEADERBOARDS: Record<LeaderboardPeriod, LeaderboardEntry[]> = {
   friends: FRIENDS_ENTRIES,
 }
 
-const weekStart = startOfWeekMonday(new Date())
+const weekStart = startOfWeekMonday(PREVIEW_NOW)
 
 export const PREVIEW_LEAGUE: League = {
   name: 'Gold',
@@ -524,7 +527,7 @@ function createPreviewHeatmap(today: Date, totalDays: number): FocusDay[] {
   return days
 }
 
-export const HEATMAP_DAYS: FocusDay[] = createPreviewHeatmap(new Date(), 84)
+export const HEATMAP_DAYS: FocusDay[] = createPreviewHeatmap(PREVIEW_NOW, 84)
 
 export const ACHIEVEMENTS: Achievement[] = [
   {

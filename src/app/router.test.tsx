@@ -10,10 +10,11 @@ function renderAt(path: string) {
 }
 
 describe('app routes', () => {
-  it('renders the home page at the root path', () => {
+  it('renders the dashboard inside the app shell at the root path', () => {
     renderAt('/')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Bloom' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /Maya/ })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument()
   })
 
   it('renders the not-found page for unknown paths', () => {
