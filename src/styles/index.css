@@ -1,6 +1,44 @@
+@import '@fontsource-variable/figtree';
 @import 'tailwindcss';
+@import './tokens.css';
+
+/*
+ * Bridge the CSS custom properties into Tailwind so utilities such as
+ * `bg-canvas`, `text-ink-subtle` and `rounded-card` stay in sync with design.md.
+ */
+@theme inline {
+  --font-sans: var(--bloom-font-sans);
+
+  --color-canvas: var(--bloom-canvas);
+  --color-canvas-sunken: var(--bloom-canvas-sunken);
+  --color-surface: var(--bloom-surface);
+  --color-ink: var(--bloom-ink);
+  --color-ink-muted: var(--bloom-ink-muted);
+  --color-ink-subtle: var(--bloom-ink-subtle);
+  --color-accent: var(--bloom-accent);
+  --color-accent-strong: var(--bloom-accent-strong);
+  --color-accent-soft: var(--bloom-accent-soft);
+  --color-warm: var(--bloom-warm);
+  --color-lavender: var(--bloom-lavender);
+  --color-line: var(--bloom-line);
+  --color-danger: var(--bloom-danger);
+
+  --radius-card: var(--bloom-radius-card);
+  --radius-control: var(--bloom-radius-control);
+  --radius-avatar: var(--bloom-radius-avatar);
+
+  --shadow-soft: var(--bloom-shadow-soft);
+  --shadow-float: var(--bloom-shadow-float);
+
+  --ease-soft: var(--bloom-ease-soft);
+}
 
 @layer base {
+  :root {
+    color-scheme: light;
+    tab-size: 2;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
   }
@@ -8,5 +46,27 @@
   body {
     margin: 0;
     min-height: 100vh;
+    @apply bg-canvas font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-accent-soft text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--bloom-accent-strong);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

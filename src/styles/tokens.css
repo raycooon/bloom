@@ -1,0 +1,39 @@
+:root {
+  /* Palette — documented in design.md. Do not add ad-hoc accents here. */
+  --bloom-canvas: #f8f8f5;
+  --bloom-canvas-sunken: #f0f1ea;
+  --bloom-surface: #ffffff;
+  --bloom-ink: #252824;
+  --bloom-ink-muted: #858a82;
+  --bloom-ink-subtle: #6b7068;
+  --bloom-accent: #a7c7a1;
+  --bloom-accent-strong: #7fa478;
+  --bloom-accent-soft: #d9e8d2;
+  --bloom-warm: #e9cfa8;
+  --bloom-lavender: #d7b9d8;
+  --bloom-line: #eaece7;
+  --bloom-danger: #9b4a3f;
+
+  /* Typography */
+  --bloom-font-sans:
+    'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Shape */
+  --bloom-radius-card: 1rem;
+  --bloom-radius-control: 0.625rem;
+  --bloom-radius-avatar: 0.75rem;
+
+  /* Elevation — two levels only, warm-tinted rather than neutral black. */
+  --bloom-shadow-soft:
+    0 1px 2px rgb(37 40 36 / 0.04), 0 4px 12px rgb(37 40 36 / 0.04);
+  --bloom-shadow-float: 0 12px 32px rgb(37 40 36 / 0.12);
+
+  /* Layout */
+  --bloom-sidebar-width: 15rem;
+  --bloom-content-max: 70rem;
+
+  /* Motion */
+  --bloom-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --bloom-duration-fast: 120ms;
+  --bloom-duration-base: 180ms;
+}
