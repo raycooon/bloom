@@ -11,13 +11,13 @@ built with React, TypeScript, Vite, Tailwind CSS and Supabase.
 
 ## Documentation map
 
-| File | Purpose |
-| --- | --- |
-| `README.md` | Overview, stack, setup, scripts |
-| `PRODUCT.md` | Vision, principles, feature scope and out-of-scope items |
-| `design.md` | Colour, type, spacing, components, avatar art direction |
-| `DEVELOPMENT_LOG.md` | Current phase, decisions, tests, known issues |
-| `AGENTS.md` | Rules for working in this repository |
+| File                 | Purpose                                                  |
+| -------------------- | -------------------------------------------------------- |
+| `README.md`          | Overview, stack, setup, scripts                          |
+| `PRODUCT.md`         | Vision, principles, feature scope and out-of-scope items |
+| `design.md`          | Colour, type, spacing, components, avatar art direction  |
+| `DEVELOPMENT_LOG.md` | Current phase, decisions, tests, known issues            |
+| `AGENTS.md`          | Rules for working in this repository                     |
 
 Update `DEVELOPMENT_LOG.md` at the end of every meaningful change.
 

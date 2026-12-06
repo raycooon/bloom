@@ -26,20 +26,20 @@ character rather than decoration on every card.
 Defined as CSS custom properties in `src/styles/tokens.css` and exposed to Tailwind
 through `@theme` in `src/styles/index.css`.
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| `canvas` | `#F8F8F5` | Primary page background |
+| Token           | Hex       | Role                                             |
+| --------------- | --------- | ------------------------------------------------ |
+| `canvas`        | `#F8F8F5` | Primary page background                          |
 | `canvas-sunken` | `#F0F1EA` | Secondary background, inset wells, inactive tabs |
-| `surface` | `#FFFFFF` | Cards, panels, dialogs |
-| `ink` | `#252824` | Primary text and icons |
-| `ink-muted` | `#858A82` | Secondary text at 18px or larger, metadata icons |
-| `ink-subtle` | `#6B7068` | Accessible secondary text below 18px |
-| `accent` | `#A7C7A1` | Primary action fill, active navigation, progress |
-| `accent-strong` | `#7FA478` | Accent text and icons on light surfaces |
-| `accent-soft` | `#D9E8D2` | Accent-tinted backgrounds, selected states |
-| `warm` | `#E9CFA8` | Streak and reward highlights |
-| `lavender` | `#D7B9D8` | League and achievement notes |
-| `line` | `#EAECE7` | Borders, dividers, separators |
+| `surface`       | `#FFFFFF` | Cards, panels, dialogs                           |
+| `ink`           | `#252824` | Primary text and icons                           |
+| `ink-muted`     | `#858A82` | Secondary text at 18px or larger, metadata icons |
+| `ink-subtle`    | `#6B7068` | Accessible secondary text below 18px             |
+| `accent`        | `#A7C7A1` | Primary action fill, active navigation, progress |
+| `accent-strong` | `#7FA478` | Accent text and icons on light surfaces          |
+| `accent-soft`   | `#D9E8D2` | Accent-tinted backgrounds, selected states       |
+| `warm`          | `#E9CFA8` | Streak and reward highlights                     |
+| `lavender`      | `#D7B9D8` | League and achievement notes                     |
+| `line`          | `#EAECE7` | Borders, dividers, separators                    |
 
 Rules:
 

@@ -46,11 +46,11 @@ never a prerequisite.
 
 ## Users and jobs
 
-| Person | Job to be done |
-| --- | --- |
-| Student who studies alone | Keep a daily habit and see progress over months |
+| Person                    | Job to be done                                              |
+| ------------------------- | ----------------------------------------------------------- |
+| Student who studies alone | Keep a daily habit and see progress over months             |
 | Student in a friend group | Feel accountable and encouraged without leaderboard anxiety |
-| Habit builder | Track focus time accurately across subjects and weeks |
+| Habit builder             | Track focus time accurately across subjects and weeks       |
 
 ## Feature scope (current)
 

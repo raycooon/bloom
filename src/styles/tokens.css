@@ -24,8 +24,7 @@
   --bloom-radius-avatar: 0.75rem;
 
   /* Elevation — two levels only, warm-tinted rather than neutral black. */
-  --bloom-shadow-soft:
-    0 1px 2px rgb(37 40 36 / 0.04), 0 4px 12px rgb(37 40 36 / 0.04);
+  --bloom-shadow-soft: 0 1px 2px rgb(37 40 36 / 0.04), 0 4px 12px rgb(37 40 36 / 0.04);
   --bloom-shadow-float: 0 12px 32px rgb(37 40 36 / 0.12);
 
   /* Layout */

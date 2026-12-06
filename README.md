@@ -13,18 +13,18 @@ focus timer and other features arrive in later phases. See
 
 ## Stack
 
-| Layer | Choice |
-| --- | --- |
-| UI | React 19, TypeScript (strict), Vite |
-| Styling | Tailwind CSS v4, design tokens in CSS variables |
-| Routing | React Router |
-| Client state | Zustand (phase 2+) |
-| Server state | TanStack Query (phase 2+) |
-| Motion and icons | Framer Motion, Lucide React |
-| Avatar | HTML Canvas, layered pixel-art assets |
-| Backend | Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions) |
-| Validation | Zod |
-| Tests | Vitest, React Testing Library, Playwright |
+| Layer            | Choice                                                         |
+| ---------------- | -------------------------------------------------------------- |
+| UI               | React 19, TypeScript (strict), Vite                            |
+| Styling          | Tailwind CSS v4, design tokens in CSS variables                |
+| Routing          | React Router                                                   |
+| Client state     | Zustand (phase 2+)                                             |
+| Server state     | TanStack Query (phase 2+)                                      |
+| Motion and icons | Framer Motion, Lucide React                                    |
+| Avatar           | HTML Canvas, layered pixel-art assets                          |
+| Backend          | Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions) |
+| Validation       | Zod                                                            |
+| Tests            | Vitest, React Testing Library, Playwright                      |
 
 ## Requirements
 
@@ -50,24 +50,24 @@ with Supabase). Only `VITE_`-prefixed variables are exposed to the browser, and 
 are public by definition. Never put the Supabase service role key, database password
 or any private credential in a `VITE_` variable or in the repository.
 
-| Variable | Purpose |
-| --- | --- |
+| Variable   | Purpose                                                                |
+| ---------- | ---------------------------------------------------------------------- |
 | _None yet_ | Environment configuration is introduced with authentication in Phase 2 |
 
 ## Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Vite dev server |
-| `npm run build` | Type-check and build for production |
-| `npm run preview` | Serve the production build locally |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format the repository with Prettier |
-| `npm run format:check` | Verify formatting without writing |
-| `npm run typecheck` | Run TypeScript without emitting |
-| `npm run test` | Run unit and component tests once |
-| `npm run test:watch` | Run Vitest in watch mode |
-| `npm run test:e2e` | Run Playwright end-to-end tests |
+| Command                | Description                         |
+| ---------------------- | ----------------------------------- |
+| `npm run dev`          | Start the Vite dev server           |
+| `npm run build`        | Type-check and build for production |
+| `npm run preview`      | Serve the production build locally  |
+| `npm run lint`         | Run ESLint                          |
+| `npm run format`       | Format the repository with Prettier |
+| `npm run format:check` | Verify formatting without writing   |
+| `npm run typecheck`    | Run TypeScript without emitting     |
+| `npm run test`         | Run unit and component tests once   |
+| `npm run test:watch`   | Run Vitest in watch mode            |
+| `npm run test:e2e`     | Run Playwright end-to-end tests     |
 
 ## Project structure
 
