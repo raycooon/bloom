@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+test.describe.configure({ timeout: 60_000 })
+
 const pages = [
   { path: '/', heading: /Maya/ },
   { path: '/leaderboard', heading: 'Leaderboard' },
@@ -9,8 +11,40 @@ const pages = [
   { path: '/settings', heading: 'Settings' },
 ]
 
-test('desktop pages render with one heading and no horizontal overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 })
+const responsiveWidths = [
+  { width: 320, height: 700, label: '320px' },
+  { width: 375, height: 812, label: '375px' },
+  { width: 768, height: 1024, label: '768px' },
+]
+
+async function expectNoHorizontalOverflow(page: import('@playwright/test').Page, label: string) {
+  const hasOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth + 1,
+  )
+  expect(hasOverflow, `${label} should not overflow horizontally`).toBe(false)
+}
+
+test('pages render at mobile and tablet widths without overflow', async ({ page }) => {
+  for (const viewport of responsiveWidths) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height })
+
+    for (const item of pages) {
+      await page.goto(item.path)
+
+      const heading = page.getByRole('heading', { level: 1 })
+      await expect(heading).toHaveCount(1)
+      await expect(heading).toHaveText(item.heading)
+
+      await expectNoHorizontalOverflow(page, `${item.path} at ${viewport.label}`)
+    }
+
+    await expect(page.getByRole('navigation', { name: 'Primary mobile' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeHidden()
+  }
+})
+
+test('pages render at desktop width without overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
 
   for (const item of pages) {
     await page.goto(item.path)
@@ -19,15 +53,15 @@ test('desktop pages render with one heading and no horizontal overflow', async (
     await expect(heading).toHaveCount(1)
     await expect(heading).toHaveText(item.heading)
 
-    const hasOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 1,
-    )
-    expect(hasOverflow, `${item.path} should not overflow horizontally`).toBe(false)
+    await expectNoHorizontalOverflow(page, `${item.path} at 1440px`)
   }
+
+  await expect(page.getByRole('navigation', { name: 'Primary', exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Primary mobile' })).toBeHidden()
 })
 
 test('desktop sidebar navigates between primary destinations', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
 
   const primaryNav = page.getByRole('navigation', { name: 'Primary', exact: true })
@@ -76,7 +110,7 @@ test('focus action explains that sessions are not connected yet', async ({ page 
   await expect(startFocus).toBeFocused()
 })
 
-test('mobile shell uses bottom navigation and stays within the viewport', async ({ page }) => {
+test('mobile shell uses bottom navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
 
@@ -86,17 +120,10 @@ test('mobile shell uses bottom navigation and stays within the viewport', async 
 
   await mobileNav.getByRole('link', { name: 'Leaderboard' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Leaderboard' })).toBeVisible()
-
-  await page.setViewportSize({ width: 320, height: 700 })
-
-  for (const item of pages) {
-    await page.goto(item.path)
-
-    const hasOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth + 1,
-    )
-    expect(hasOverflow, `${item.path} should not overflow at 320px`).toBe(false)
-  }
+  await expect(mobileNav.getByRole('link', { name: 'Leaderboard' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
 })
 
 test('unknown paths show the not-found page inside the shell', async ({ page }) => {
