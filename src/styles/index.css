@@ -23,6 +23,13 @@
   --color-line: var(--bloom-line);
   --color-danger: var(--bloom-danger);
 
+  --color-heat-0: var(--bloom-heat-0);
+  --color-heat-1: var(--bloom-heat-1);
+  --color-heat-2: var(--bloom-heat-2);
+  --color-heat-3: var(--bloom-heat-3);
+  --color-heat-4: var(--bloom-heat-4);
+  --color-heat-5: var(--bloom-heat-5);
+
   --radius-card: var(--bloom-radius-card);
   --radius-control: var(--bloom-radius-control);
   --radius-avatar: var(--bloom-radius-avatar);

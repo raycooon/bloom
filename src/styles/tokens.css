@@ -14,6 +14,14 @@
   --bloom-line: #eaece7;
   --bloom-danger: #9b4a3f;
 
+  /* Heatmap intensity — a single sage ramp, documented in design.md. */
+  --bloom-heat-0: #eef0ea;
+  --bloom-heat-1: #e2eddc;
+  --bloom-heat-2: #cde1c6;
+  --bloom-heat-3: #b3d1ab;
+  --bloom-heat-4: #95bd8c;
+  --bloom-heat-5: #7fa478;
+
   /* Typography */
   --bloom-font-sans:
     'Figtree Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
