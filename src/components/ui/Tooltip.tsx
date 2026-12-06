@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn'
 export interface TooltipProps {
   label: string
   children: ReactNode
-  align?: 'start' | 'center'
+  align?: 'start' | 'center' | 'end'
   className?: string
 }
 
@@ -26,7 +26,7 @@ export function Tooltip({ label, children, align = 'center', className }: Toolti
         aria-hidden="true"
         className={cn(
           'pointer-events-none absolute bottom-full z-30 mb-2 w-max max-w-60 rounded-lg bg-ink px-2.5 py-1.5 text-left text-xs leading-snug font-normal text-canvas opacity-0 shadow-float transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100',
-          align === 'start' ? 'left-0' : 'left-1/2 -translate-x-1/2',
+          align === 'start' ? 'left-0' : align === 'end' ? 'right-0' : 'left-1/2 -translate-x-1/2',
         )}
       >
         {label}

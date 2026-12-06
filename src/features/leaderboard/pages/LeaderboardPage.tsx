@@ -85,7 +85,7 @@ export function LeaderboardPage() {
             ) : null}
             <Tooltip
               label="Rank uses XP from validated focus sessions. Server scoring arrives with real accounts."
-              align="start"
+              align="end"
             >
               <Info aria-hidden="true" size={15} />
             </Tooltip>
@@ -111,7 +111,7 @@ export function LeaderboardPage() {
                     Movement
                     <Tooltip
                       label="Arrows compare this position with the previous period."
-                      align="start"
+                      align="end"
                     >
                       <Info aria-hidden="true" size={14} />
                     </Tooltip>
