@@ -88,11 +88,31 @@ ActivityHeatmap, RankingRow, RankMovement, Podium, ActivityFeed and AchievementC
   real buttons.
 - Named the secondary settings landmark and exposed the preview account menu via the
   reusable Dropdown.
+- Added the bottom safe-area inset to the content padding, keeping the final card's
+  breathing room on devices with a home indicator.
+- Added mobile scroll padding for the fixed tab bar so focused links and the last item
+  in a list cannot scroll underneath it.
+- Compacted the wrapped preview/level row on narrow Home screens so Start focus clears
+  the tab bar even at 320×568, while preserving the larger-screen header.
+- Confirmed the navigation overlap seen in full-page Playwright captures is a capture
+  artefact: fixed elements are painted at the initial viewport position in a stitched
+  full-page image. Live viewport scrolling shows no overlap at 320, 375 or 768px.
 
 ### Accessibility and responsive review
 
 - All six pages were reviewed at **320, 375, 768 and 1440px**. None produces horizontal
   page overflow; the sidebar and mobile tab bar switch at 1024px as intended.
+- Mobile bottom navigation verified at 320, 375 and 768px: 56px-tall items in a
+  57px-tall bar, with the final content roughly 55px above it. At 320×568 the Start
+  focus button now clears the bar. Every focusable control was focused through a real
+  browser pass without landing under the bar.
+- The 320px preview files are genuinely 320px wide (for example `home-320.png` is
+  320×2724). The apparent narrowness comes from full-page images being scaled in the
+  viewer, not from a smaller browser viewport.
+- Safe-area handling uses `viewport-fit=cover`, `env(safe-area-inset-top)` on the mobile
+  header, `env(safe-area-inset-bottom)` on the nav, and the same bottom inset added to
+  main padding and scroll padding. Headless Chromium reports a 0px inset, so the
+  formula is verified by inspection rather than a simulated notch.
 - Keyboard paths verified in Chromium: skip link to main, tab arrow/Home/End handling,
   heatmap arrow navigation, dropdown open/arrow/Escape with focus return, modal focus
   containment, Escape close and focus restoration to Start focus.
@@ -125,10 +145,10 @@ ActivityHeatmap, RankingRow, RankMovement, Podium, ActivityFeed and AchievementC
 
 | Check                           | Command                        | Result                                                                  |
 | ------------------------------- | ------------------------------ | ----------------------------------------------------------------------- |
-| Lint                            | `npm run lint`                 | Pass — 0 warnings, 0 errors across 67 files                             |
-| Production build and type-check | `npm run build`                | Pass — JS 385.97 kB (119.19 kB gzip), CSS 35.95 kB (7.71 kB gzip)       |
+| Lint                            | `npm run lint`                 | Pass — 0 warnings, 0 errors across 69 files                             |
+| Production build and type-check | `npm run build`                | Pass — JS 386.07 kB (119.23 kB gzip), CSS 36.23 kB (7.78 kB gzip)       |
 | Unit and component tests        | `npm run test`                 | Pass — 9 files, 24 tests                                                |
-| End-to-end                      | `npm run test:e2e`             | Pass — 8 Chromium tests                                                 |
+| End-to-end                      | `npm run test:e2e`             | Pass — 9 Chromium tests                                                 |
 | Formatting                      | `npm run format:check`         | Pass — all matched files formatted                                      |
 | Responsive review               | Playwright at 320/375/768/1440 | Pass — all six pages, no horizontal page overflow                       |
 | Visual review                   | Local screenshots              | Reviewed desktop, tablet and mobile previews; issues listed above fixed |
@@ -171,6 +191,9 @@ e9ddaa0 fix: expose tooltip triggers as buttons
 e4dc623 fix: give narrow ranking rows more room
 bd09fba fix: shorten same-month week ranges
 e6ef97c style: tighten the home league preview copy
+27c2acd fix: preserve mobile clearance with safe-area padding
+bb5da93 fix: keep focused controls above the mobile navigation
+e8b390c fix: keep the home focus action visible on short phones
 ```
 
 Documentation commits for this report follow the code commits. All commits in this
