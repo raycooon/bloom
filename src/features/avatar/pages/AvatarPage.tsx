@@ -168,7 +168,7 @@ export function AvatarPage() {
               <div
                 role="group"
                 aria-label="Customisation category"
-                className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0"
+                className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-1"
               >
                 {CATEGORIES.map((item) => {
                   const Icon = item.icon
@@ -180,7 +180,7 @@ export function AvatarPage() {
                       aria-pressed={selected}
                       onClick={() => setCategory(item.id)}
                       className={cn(
-                        'inline-flex min-h-10 shrink-0 items-center gap-2.5 rounded-control px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+                        'inline-flex min-h-10 w-full items-center gap-2 rounded-control px-2 text-left text-sm font-medium transition-colors duration-150 md:px-3',
                         selected
                           ? 'bg-accent-soft text-ink'
                           : 'text-ink-subtle hover:bg-canvas-sunken hover:text-ink',
@@ -229,8 +229,10 @@ export function AvatarPage() {
                             <span className="block truncate text-sm font-medium text-ink">
                               {preset.name}
                             </span>
-                            <span className="block text-[11px] text-ink-subtle capitalize">
-                              {preset.presentation}-presenting
+                            <span className="block text-[11px] text-ink-subtle">
+                              {preset.presentation === 'masculine'
+                                ? 'Masculine-presenting'
+                                : 'Feminine-presenting'}
                             </span>
                           </span>
                           {selected ? (
