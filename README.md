@@ -13,18 +13,19 @@ focus timer and other features arrive in later phases. See
 
 ## Stack
 
-| Layer            | Choice                                                         |
-| ---------------- | -------------------------------------------------------------- |
-| UI               | React 19, TypeScript (strict), Vite                            |
-| Styling          | Tailwind CSS v4, design tokens in CSS variables                |
-| Routing          | React Router                                                   |
-| Client state     | Zustand (phase 2+)                                             |
-| Server state     | TanStack Query (phase 2+)                                      |
-| Motion and icons | Framer Motion, Lucide React                                    |
-| Avatar           | HTML Canvas, layered pixel-art assets                          |
-| Backend          | Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions) |
-| Validation       | Zod                                                            |
-| Tests            | Vitest, React Testing Library, Playwright                      |
+| Layer                  | Choice                                                         |
+| ---------------------- | -------------------------------------------------------------- |
+| UI                     | React 19, TypeScript (strict), Vite                            |
+| Styling                | Tailwind CSS v4, design tokens in CSS variables                |
+| Routing                | React Router                                                   |
+| Client state           | Zustand (phase 2+)                                             |
+| Server state           | TanStack Query (phase 2+)                                      |
+| Motion and icons       | Framer Motion, Lucide React                                    |
+| Avatar                 | HTML Canvas, layered pixel-art assets                          |
+| Backend                | Supabase (PostgreSQL, Auth, Realtime, Storage, Edge Functions) |
+| Validation             | Zod                                                            |
+| Linting and formatting | Oxlint, Prettier                                               |
+| Tests                  | Vitest, React Testing Library, Playwright                      |
 
 ## Requirements
 
@@ -61,7 +62,7 @@ or any private credential in a `VITE_` variable or in the repository.
 | `npm run dev`          | Start the Vite dev server           |
 | `npm run build`        | Type-check and build for production |
 | `npm run preview`      | Serve the production build locally  |
-| `npm run lint`         | Run ESLint                          |
+| `npm run lint`         | Run Oxlint                          |
 | `npm run format`       | Format the repository with Prettier |
 | `npm run format:check` | Verify formatting without writing   |
 | `npm run typecheck`    | Run TypeScript without emitting     |

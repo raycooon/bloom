@@ -63,6 +63,7 @@ interaction or invented demo data in production screens.
 - Supabase: PostgreSQL, Auth, Realtime, Storage and Edge Functions.
 - Zod for validation. Vitest + React Testing Library for unit and component tests,
   Playwright for end-to-end tests.
+- Oxlint for linting and Prettier for formatting. Run both before committing.
 
 Do not add a dependency without a concrete need in the current phase, and explain
 any deviation from this stack before implementing it.
@@ -101,7 +102,7 @@ any deviation from this stack before implementing it.
 - Strict TypeScript. No non-null assertions unless the invariant is documented
   immediately above. Avoid type assertions; validate at the boundary with Zod.
 - Named exports for components and functions. Default exports only where the tool
-  requires them (route configs, Vite config, ESLint config).
+  requires them (route configs, Vite config, tool configs).
 - `PascalCase` for components and types, `camelCase` for values and functions,
   `SCREAMING_SNAKE_CASE` for module-level constants.
 - Files: components in `PascalCase.tsx`, everything else in `kebab-case.ts`.
