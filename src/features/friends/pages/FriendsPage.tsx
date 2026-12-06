@@ -35,8 +35,7 @@ function FriendRow({ friend }: { friend: PreviewFriend }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink">{friend.displayName}</p>
         <p className="truncate text-xs text-ink-subtle">
-          @{friend.username} · Level {friend.level} · {formatMinutes(friend.weeklyMinutes)} this
-          week
+          @{friend.username} · {formatMinutes(friend.weeklyMinutes)} this week
         </p>
       </div>
       <span
@@ -165,8 +164,7 @@ export function FriendsPage() {
                               {friend.displayName}
                             </p>
                             <p className="truncate text-xs text-ink-subtle">
-                              @{friend.username} · Level {friend.level} ·{' '}
-                              {formatMinutes(friend.weeklyMinutes)} this week
+                              @{friend.username} · {formatMinutes(friend.weeklyMinutes)} this week
                             </p>
                           </div>
                           <Badge tone="outline" size="sm">
