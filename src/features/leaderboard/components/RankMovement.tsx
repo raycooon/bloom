@@ -24,7 +24,7 @@ export function RankMovement({ previousRank, rank, className }: RankMovementProp
     <span
       className={cn(
         'inline-flex items-center gap-0.5 text-xs font-medium',
-        movedUp ? 'text-accent-strong' : 'text-ink-subtle',
+        movedUp ? 'text-accent-ink' : 'text-ink-subtle',
         className,
       )}
       aria-label={`${movedUp ? 'Up' : 'Down'} ${Math.abs(delta)} ${Math.abs(delta) === 1 ? 'place' : 'places'}`}

@@ -17,6 +17,7 @@
   --color-ink-subtle: var(--bloom-ink-subtle);
   --color-accent: var(--bloom-accent);
   --color-accent-strong: var(--bloom-accent-strong);
+  --color-accent-ink: var(--bloom-accent-ink);
   --color-accent-soft: var(--bloom-accent-soft);
   --color-warm: var(--bloom-warm);
   --color-lavender: var(--bloom-lavender);
@@ -64,8 +65,16 @@
     @apply bg-accent-soft text-ink;
   }
 
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--bloom-accent-strong);
+    outline: 2px solid var(--bloom-accent-ink);
     outline-offset: 2px;
   }
 

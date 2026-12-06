@@ -43,7 +43,7 @@ function FriendRow({ friend }: { friend: PreviewFriend }) {
         className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-ink-subtle"
         aria-label={`${friend.streak}-day streak`}
       >
-        <Flame aria-hidden="true" size={14} className="text-accent-strong" />
+        <Flame aria-hidden="true" size={14} className="text-accent-ink" />
         {friend.streak}
       </span>
     </li>
@@ -79,9 +79,12 @@ export function FriendsPage() {
         <div className="space-y-4">
           <TextField
             id="friend-search"
+            name="friend-search"
+            type="search"
             label="Search friends"
-            placeholder="Search by name or username"
+            placeholder="Search by name or username…"
             icon={<Search />}
+            spellCheck={false}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             hint="Search filters your friends list. This preview has no directory yet."

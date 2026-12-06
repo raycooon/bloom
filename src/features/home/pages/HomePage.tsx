@@ -52,7 +52,7 @@ export function HomePage() {
     <div className="space-y-8">
       <header className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          <h1 className="text-2xl font-semibold tracking-tight text-balance text-ink sm:text-3xl">
             {greeting}, {PREVIEW_USER.displayName}
           </h1>
           <p className="mt-1.5 text-sm text-ink-subtle sm:text-base">
@@ -128,7 +128,7 @@ export function HomePage() {
       </section>
 
       <Card>
-        <CardHeader title="Focus activity" description="Your last twelve weeks of study time." />
+        <CardHeader title="Focus activity" description="Your recent study rhythm, day by day." />
         <CardContent>
           <ActivityHeatmap days={HEATMAP_DAYS} />
         </CardContent>

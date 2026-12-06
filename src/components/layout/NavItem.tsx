@@ -40,7 +40,7 @@ export function NavItem({ label, to, icon: Icon, variant = 'sidebar', onNavigate
             aria-hidden="true"
             className={cn(
               'shrink-0 transition-colors',
-              isActive ? 'text-accent-strong' : 'text-current',
+              isActive ? 'text-accent-ink' : 'text-current',
             )}
           />
           <span>{label}</span>

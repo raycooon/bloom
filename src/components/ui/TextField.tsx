@@ -54,7 +54,7 @@ export function TextField({
             'h-11 w-full rounded-control border bg-surface pr-3 text-sm text-ink transition-colors duration-150',
             'placeholder:text-ink-subtle',
             icon ? 'pl-9' : 'pl-3',
-            error ? 'border-danger' : 'border-line focus:border-accent-strong',
+            error ? 'border-danger' : 'border-line focus:border-accent-ink',
           )}
           {...props}
         />

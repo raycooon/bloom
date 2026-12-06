@@ -21,7 +21,7 @@ export function FocusHero({ onStart }: FocusHeroProps) {
             </span>
             <h2
               id="focus-heading"
-              className="mt-4 text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
+              className="mt-4 text-2xl font-semibold tracking-tight text-balance text-ink sm:text-3xl"
             >
               A quiet hour, just for you.
             </h2>

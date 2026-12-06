@@ -16,6 +16,7 @@ export interface ModalProps {
 export function Modal({ open, onClose, title, description, children, footer }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const descriptionId = useId()
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -37,16 +38,21 @@ export function Modal({ open, onClose, title, description, children, footer }: M
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
       onClick={handleBackdropClick}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-0 text-ink shadow-float backdrop:bg-ink/40 open:animate-modal-in"
+      className="m-auto w-[calc(100%-2rem)] max-w-md overscroll-contain rounded-card border border-line bg-surface p-0 text-ink shadow-float backdrop:bg-ink/40 open:animate-modal-in"
     >
       <div className="flex items-start justify-between gap-4 px-5 pt-5">
         <div>
           <h2 id={titleId} className="text-lg font-semibold tracking-tight">
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-ink-subtle">{description}</p> : null}
+          {description ? (
+            <p id={descriptionId} className="mt-1 text-sm text-ink-subtle">
+              {description}
+            </p>
+          ) : null}
         </div>
         <Button
           variant="quiet"

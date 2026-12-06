@@ -6,7 +6,7 @@ import { paths } from '@/app/routes'
 
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-canvas px-4 lg:hidden">
+    <header className="sticky top-0 z-30 flex min-h-14 items-center justify-between border-b border-line bg-canvas px-4 pt-[env(safe-area-inset-top)] lg:hidden">
       <Brand />
       <Link
         to={paths.settings}

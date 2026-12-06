@@ -80,7 +80,7 @@ export function Tabs({ items, value, onChange, idBase, label, className }: TabsP
           >
             {item.label}
             {typeof item.count === 'number' ? (
-              <span className="text-xs font-normal text-ink-muted">{item.count}</span>
+              <span className="text-xs font-normal text-ink-subtle">{item.count}</span>
             ) : null}
           </button>
         )
