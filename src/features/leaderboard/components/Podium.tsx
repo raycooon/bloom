@@ -58,7 +58,9 @@ export function Podium({ entries }: PodiumProps) {
               size={56}
               className="mx-auto shrink-0"
             />
-            <p className="mt-2.5 truncate text-sm font-semibold text-ink">{entry.displayName}</p>
+            <p className="mt-2.5 line-clamp-2 min-h-9 text-sm leading-snug font-semibold text-ink">
+              {entry.displayName}
+            </p>
             <p className="text-xs text-ink-subtle">Level {entry.level}</p>
             <p className="mt-2 text-sm font-semibold text-ink tabular-nums">
               {entry.xp.toLocaleString('en-GB')} XP

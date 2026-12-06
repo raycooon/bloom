@@ -38,12 +38,15 @@ export function RankingRow({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-ink">{entry.displayName}</p>
         {!compact ? (
-          <p className="truncate text-xs text-ink-subtle">
+          <p className="hidden truncate text-xs text-ink-subtle sm:block">
             @{entry.username} · Level {entry.level}
           </p>
         ) : null}
+        <p className="text-xs text-ink-subtle tabular-nums sm:hidden">
+          {entry.xp.toLocaleString('en-GB')} XP
+        </p>
       </div>
-      <span className="shrink-0 text-sm font-semibold text-ink tabular-nums">
+      <span className="hidden shrink-0 text-sm font-semibold text-ink tabular-nums sm:inline">
         {entry.xp.toLocaleString('en-GB')}
         <span className="ml-1 text-xs font-normal text-ink-subtle">XP</span>
       </span>
