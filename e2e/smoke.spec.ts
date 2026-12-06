@@ -87,14 +87,65 @@ test('desktop sidebar navigates between primary destinations', async ({ page }) 
 
   await page.goto('/')
   const accountTrigger = page.getByRole('button', { name: 'Open account menu for Maya' })
-  await accountTrigger.click()
+  await accountTrigger.focus()
+  await page.keyboard.press('Enter')
 
   const accountMenu = page.getByRole('menu', { name: 'Open account menu for Maya' })
   await expect(accountMenu).toBeVisible()
+  await expect(accountMenu.getByRole('menuitem', { name: 'View profile' })).toBeFocused()
+
+  await page.keyboard.press('ArrowDown')
+  await expect(accountMenu.getByRole('menuitem', { name: 'Settings' })).toBeFocused()
 
   await page.keyboard.press('Escape')
   await expect(accountMenu).toBeHidden()
   await expect(accountTrigger).toBeFocused()
+})
+
+test('keyboard users can skip to content and operate the heatmap and tabs', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+
+  await page.keyboard.press('Tab')
+  const skipLink = page.getByRole('link', { name: 'Skip to content' })
+  await expect(skipLink).toBeFocused()
+  expect(await skipLink.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe(
+    'none',
+  )
+
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#main-content')).toBeFocused()
+
+  const heatmap = page.getByRole('group', { name: 'Focus activity heatmap' })
+  const activeCell = heatmap.locator('button[tabindex="0"]')
+  const initialDate = await activeCell.getAttribute('data-date')
+
+  await activeCell.focus()
+  await page.keyboard.press('ArrowUp')
+
+  const nextDate = await heatmap.locator('button:focus').getAttribute('data-date')
+  expect(nextDate).not.toBe(initialDate)
+
+  await page.goto('/leaderboard')
+  const weeklyTab = page.getByRole('tab', { name: 'Weekly' })
+  await weeklyTab.focus()
+  await page.keyboard.press('ArrowRight')
+
+  await expect(page.getByRole('tab', { name: 'Daily' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tab', { name: 'Daily' })).toBeFocused()
+})
+
+test('empty search and request states are actionable', async ({ page }) => {
+  await page.goto('/friends')
+
+  await page.getByRole('searchbox', { name: 'Search friends' }).fill('nobody-here')
+  await expect(page.getByText('No friends match')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Clear search' }).click()
+  await expect(page.getByText('Sofia Ramirez')).toBeVisible()
+
+  await page.getByRole('tab', { name: /Requests/ }).click()
+  await expect(page.getByText('No pending requests')).toBeVisible()
 })
 
 test('focus action explains that sessions are not connected yet', async ({ page }) => {
@@ -104,6 +155,12 @@ test('focus action explains that sessions are not connected yet', async ({ page 
   await startFocus.click()
   const dialog = page.getByRole('dialog', { name: 'The focus timer is next' })
   await expect(dialog).toBeVisible()
+
+  await page.keyboard.press('Tab')
+  const focusStayedInsideDialog = await page.evaluate(
+    () => document.activeElement?.closest('dialog') !== null,
+  )
+  expect(focusStayedInsideDialog).toBe(true)
 
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
