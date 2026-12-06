@@ -67,12 +67,7 @@ export interface Database {
       }
     }
     Views: Record<string, never>
-    Functions: {
-      is_username_available: {
-        Args: { candidate: string }
-        Returns: boolean
-      }
-    }
+    Functions: Record<string, never>
     Enums: Record<string, never>
     CompositeTypes: Record<string, never>
   }

@@ -5,8 +5,6 @@ import { AuthError } from '@/features/auth/lib/errors'
 import type { BloomSupabaseClient } from '@/lib/supabase/client'
 
 interface FakeClientOptions {
-  available?: boolean
-  rpcError?: { message: string; code?: string } | null
   signUpResult?: {
     data: { user: { identities?: unknown[] } | null; session: object | null }
     error: { message: string; code?: string } | null
@@ -17,10 +15,6 @@ interface FakeClientOptions {
 }
 
 function createFakeClient(options: FakeClientOptions = {}) {
-  const rpc = vi.fn(async () => ({
-    data: options.available ?? true,
-    error: options.rpcError ?? null,
-  }))
   const signUp = vi.fn(async () => {
     return (
       options.signUpResult ?? {
@@ -35,10 +29,8 @@ function createFakeClient(options: FakeClientOptions = {}) {
 
   return {
     client: {
-      rpc,
       auth: { signUp, signInWithPassword, signOut: signOutMock, resetPasswordForEmail },
     } as unknown as BloomSupabaseClient,
-    rpc,
     signUp,
     signInWithPassword,
     signOutMock,
@@ -54,14 +46,21 @@ const input = {
 }
 
 describe('registerAccount', () => {
-  it('rejects a taken username before creating an account', async () => {
-    const { client, signUp } = createFakeClient({ available: false })
+  it('maps a duplicate username from the unique index', async () => {
+    const { client } = createFakeClient({
+      signUpResult: {
+        data: { user: null, session: null },
+        error: {
+          message: 'duplicate key value violates unique constraint "profiles_username_unique"',
+          code: '23505',
+        },
+      },
+    })
 
     await expect(registerAccount(client, input)).rejects.toMatchObject({
       code: 'username-taken',
       field: 'username',
     })
-    expect(signUp).not.toHaveBeenCalled()
   })
 
   it('reports a signed-in registration when a session is returned', async () => {

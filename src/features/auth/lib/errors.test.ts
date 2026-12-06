@@ -41,6 +41,16 @@ describe('describeAuthError', () => {
     expect(error.field).toBe('username')
   })
 
+  it('maps the generic signup trigger failure to a username hint', () => {
+    const error = describeAuthError({
+      code: 'unexpected_failure',
+      message: 'Database error saving new user',
+    })
+
+    expect(error.code).toBe('username-taken')
+    expect(error.field).toBe('username')
+  })
+
   it('maps the signup trigger validation message', () => {
     const error = describeAuthError({
       message: 'Username must be 3-20 characters using letters, numbers and underscores.',

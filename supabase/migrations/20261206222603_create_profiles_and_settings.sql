@@ -147,26 +147,6 @@ after insert on auth.users
 for each row
 execute function public.handle_new_user();
 
--- Registration pre-checks availability through a narrow RPC instead of reading other
--- users' rows. The unique index remains the authority against races.
-create function public.is_username_available(candidate text)
-returns boolean
-language sql
-security definer
-set search_path = ''
-stable
-as $$
-  select case
-    when lower(btrim(coalesce(candidate, ''))) !~ '^[a-z0-9_]{3,20}$' then false
-    else not exists (
-      select 1
-      from public.profiles p
-      where lower(p.username) = lower(btrim(candidate))
-        and p.id <> coalesce(auth.uid(), '00000000-0000-0000-0000-000000000000'::uuid)
-    )
-  end;
-$$;
-
 -- Supabase grants EXECUTE on new functions in public directly to anon,
 -- authenticated and service_role, in addition to PostgreSQL's global PUBLIC grant.
 -- Revoke from every API role so trigger functions are reachable only through their
@@ -175,7 +155,3 @@ revoke all on function public.set_updated_at()
   from public, anon, authenticated, service_role;
 revoke all on function public.handle_new_user()
   from public, anon, authenticated, service_role;
-
-revoke all on function public.is_username_available(text) from public;
-
-grant execute on function public.is_username_available(text) to anon, authenticated;

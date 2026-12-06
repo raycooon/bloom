@@ -11,7 +11,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(18);
 
 insert into auth.users (
   id,
@@ -185,18 +185,6 @@ select is(
   (select count(*) from public.user_settings),
   1::bigint,
   'another user sees only their own settings'
-);
-
-select is(
-  public.is_username_available('alice'),
-  false,
-  'a taken username is reported unavailable'
-);
-
-select is(
-  public.is_username_available('carol'),
-  true,
-  'a free username is reported available'
 );
 
 set local role anon;

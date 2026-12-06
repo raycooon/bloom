@@ -21,16 +21,6 @@ function redirectTo(path: string): string {
   return `${window.location.origin}${path}`
 }
 
-export async function isUsernameAvailable(
-  client: BloomSupabaseClient,
-  username: string,
-): Promise<boolean> {
-  const { data, error } = await client.rpc('is_username_available', { candidate: username })
-
-  if (error) throw describeAuthError(error)
-  return data === true
-}
-
 async function signUp(client: BloomSupabaseClient, input: SignUpInput): Promise<SignUpResult> {
   const { data, error } = await client.auth.signUp({
     email: input.email,
@@ -60,18 +50,13 @@ async function signUp(client: BloomSupabaseClient, input: SignUpInput): Promise<
 }
 
 /**
- * Checks availability first for a readable field error, then lets the unique index and
- * signup trigger remain the authority against races.
+ * The case-insensitive unique index is the sole authority for handle uniqueness.
+ * A duplicate fails the signup transaction and is mapped to a username field error.
  */
 export async function registerAccount(
   client: BloomSupabaseClient,
   input: SignUpInput,
 ): Promise<SignUpResult> {
-  const available = await isUsernameAvailable(client, input.username)
-  if (!available) {
-    throw new AuthError('username-taken', 'That username is already taken. Try another.', 'username')
-  }
-
   return signUp(client, input)
 }
 
