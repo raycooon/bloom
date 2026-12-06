@@ -116,7 +116,9 @@ describe('registerAccount', () => {
 describe('signIn', () => {
   it('resolves when Supabase accepts the credentials', async () => {
     const { client } = createFakeClient()
-    await expect(signIn(client, { email: input.email, password: input.password })).resolves.toBeUndefined()
+    await expect(
+      signIn(client, { email: input.email, password: input.password }),
+    ).resolves.toBeUndefined()
   })
 
   it('throws a mapped error for invalid credentials', async () => {

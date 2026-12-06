@@ -8,9 +8,7 @@ export interface SignUpInput {
   displayName: string
 }
 
-export type SignUpResult =
-  | { status: 'signed-in' }
-  | { status: 'confirmation-required' }
+export type SignUpResult = { status: 'signed-in' } | { status: 'confirmation-required' }
 
 export interface SignInInput {
   email: string
@@ -87,10 +85,7 @@ export async function requestPasswordReset(
   if (error) throw describeAuthError(error)
 }
 
-export async function updatePassword(
-  client: BloomSupabaseClient,
-  password: string,
-): Promise<void> {
+export async function updatePassword(client: BloomSupabaseClient, password: string): Promise<void> {
   const { error } = await client.auth.updateUser({ password })
   if (error) throw describeAuthError(error)
 }

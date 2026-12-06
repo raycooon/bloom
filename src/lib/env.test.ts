@@ -21,7 +21,11 @@ describe('readSupabaseEnvironment', () => {
 
     expect(result).toEqual({
       ok: true,
-      config: { url: URL, publishableKey: PUBLISHABLE, keyVariable: 'VITE_SUPABASE_PUBLISHABLE_KEY' },
+      config: {
+        url: URL,
+        publishableKey: PUBLISHABLE,
+        keyVariable: 'VITE_SUPABASE_PUBLISHABLE_KEY',
+      },
     })
   })
 

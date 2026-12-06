@@ -25,7 +25,10 @@ describe('describeAuthError', () => {
   })
 
   it('maps an existing email to the email field', () => {
-    const error = describeAuthError({ code: 'user_already_exists', message: 'User already registered' })
+    const error = describeAuthError({
+      code: 'user_already_exists',
+      message: 'User already registered',
+    })
 
     expect(error.code).toBe('email-in-use')
     expect(error.field).toBe('email')
@@ -61,9 +64,9 @@ describe('describeAuthError', () => {
   })
 
   it('maps weak and reused passwords', () => {
-    expect(describeAuthError({ code: 'weak_password', message: 'Password is too weak' }).field).toBe(
-      'password',
-    )
+    expect(
+      describeAuthError({ code: 'weak_password', message: 'Password is too weak' }).field,
+    ).toBe('password')
     expect(describeAuthError({ code: 'same_password' }).code).toBe('weak-password')
   })
 

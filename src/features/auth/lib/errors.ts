@@ -71,7 +71,11 @@ export function describeAuthError(error: unknown): AuthError {
   }
 
   if (lowercase.includes('profiles_username_unique') || lowercase.includes('duplicate key')) {
-    return new AuthError('username-taken', 'That username is already taken. Try another.', 'username')
+    return new AuthError(
+      'username-taken',
+      'That username is already taken. Try another.',
+      'username',
+    )
   }
 
   if (lowercase.includes('username must be')) {
@@ -140,7 +144,11 @@ export function describeAuthError(error: unknown): AuthError {
   // Supabase wraps signup trigger failures in a generic message. After client-side
   // validation, the only expected trigger failure is the unique username index.
   if (lowercase.includes('database error saving new user')) {
-    return new AuthError('username-taken', 'That username is already taken. Try another.', 'username')
+    return new AuthError(
+      'username-taken',
+      'That username is already taken. Try another.',
+      'username',
+    )
   }
 
   if (lowercase.includes('rate limit') || lowercase.includes('too many requests')) {

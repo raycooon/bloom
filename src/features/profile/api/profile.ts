@@ -1,7 +1,4 @@
-import {
-  mapProfileRow,
-  mapSettingsRow,
-} from '@/features/profile/lib/map-profile'
+import { mapProfileRow, mapSettingsRow } from '@/features/profile/lib/map-profile'
 import type { Profile, ProfileVisibility, UserSettings } from '@/features/profile/types'
 import type { BloomSupabaseClient } from '@/lib/supabase/client'
 
@@ -46,15 +43,8 @@ function describeProfileError(error: PostgrestErrorLike | null): ProfileError {
   return new ProfileError('Something went wrong while saving your profile. Try again.')
 }
 
-export async function fetchProfile(
-  client: BloomSupabaseClient,
-  userId: string,
-): Promise<Profile> {
-  const { data, error } = await client
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .single()
+export async function fetchProfile(client: BloomSupabaseClient, userId: string): Promise<Profile> {
+  const { data, error } = await client.from('profiles').select('*').eq('id', userId).single()
 
   if (error) throw describeProfileError(error)
   return mapProfileRow(data)

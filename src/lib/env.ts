@@ -14,8 +14,7 @@ export interface EnvironmentIssue {
 }
 
 export type SupabaseEnvironment =
-  | { ok: true; config: SupabaseConfig }
-  | { ok: false; issues: EnvironmentIssue[] }
+  { ok: true; config: SupabaseConfig } | { ok: false; issues: EnvironmentIssue[] }
 
 function normalizeUrl(value: string): string | null {
   try {
