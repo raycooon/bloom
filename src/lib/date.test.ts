@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { addDays, formatMinutes, parseDateKey, startOfWeekMonday, toDateKey } from '@/lib/date'
+import {
+  addDays,
+  formatMinutes,
+  formatWeekRange,
+  parseDateKey,
+  startOfWeekMonday,
+  toDateKey,
+} from '@/lib/date'
 
 describe('formatMinutes', () => {
   it('formats hours and minutes', () => {
@@ -33,5 +40,10 @@ describe('local date helpers', () => {
   it('starts weeks on Monday', () => {
     expect(toDateKey(startOfWeekMonday(new Date(2026, 11, 6)))).toBe('2026-11-30')
     expect(toDateKey(startOfWeekMonday(new Date(2026, 11, 7)))).toBe('2026-12-07')
+  })
+
+  it('shortens week ranges inside one month', () => {
+    expect(formatWeekRange(new Date(2026, 11, 7))).toBe('7–13 Dec')
+    expect(formatWeekRange(new Date(2026, 10, 30))).toBe('30 Nov – 6 Dec')
   })
 })

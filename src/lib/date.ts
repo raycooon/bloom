@@ -52,5 +52,14 @@ export function formatShortDate(date: Date): string {
 }
 
 export function formatWeekRange(weekStart: Date): string {
-  return `${formatShortDate(weekStart)} – ${formatShortDate(addDays(weekStart, 6))}`
+  const weekEnd = addDays(weekStart, 6)
+  const sameMonth =
+    weekStart.getMonth() === weekEnd.getMonth() && weekStart.getFullYear() === weekEnd.getFullYear()
+
+  if (sameMonth) {
+    const month = new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(weekStart)
+    return `${weekStart.getDate()}–${weekEnd.getDate()} ${month}`
+  }
+
+  return `${formatShortDate(weekStart)} – ${formatShortDate(weekEnd)}`
 }
