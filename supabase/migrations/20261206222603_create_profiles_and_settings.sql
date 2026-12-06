@@ -167,8 +167,15 @@ as $$
   end;
 $$;
 
-revoke all on function public.set_updated_at() from public;
-revoke all on function public.handle_new_user() from public;
+-- Supabase grants EXECUTE on new functions in public directly to anon,
+-- authenticated and service_role, in addition to PostgreSQL's global PUBLIC grant.
+-- Revoke from every API role so trigger functions are reachable only through their
+-- triggers. Trigger execution is not gated by EXECUTE privileges.
+revoke all on function public.set_updated_at()
+  from public, anon, authenticated, service_role;
+revoke all on function public.handle_new_user()
+  from public, anon, authenticated, service_role;
+
 revoke all on function public.is_username_available(text) from public;
 
 grant execute on function public.is_username_available(text) to anon, authenticated;
