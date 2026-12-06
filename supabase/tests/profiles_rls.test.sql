@@ -11,7 +11,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(20);
 
 insert into auth.users (
   id,
@@ -139,6 +139,18 @@ select throws_ok(
   $$ update public.profiles set username = 'alice2' where id = '11111111-1111-4111-8111-111111111111' $$,
   '42501',
   'a user cannot change their username'
+);
+
+select throws_ok(
+  $$ update public.profiles set id = '55555555-5555-4555-8555-555555555555' where id = '11111111-1111-4111-8111-111111111111' $$,
+  '42501',
+  'a user cannot change their profile id'
+);
+
+select throws_ok(
+  $$ update public.profiles set created_at = now() - interval '1 day' where id = '11111111-1111-4111-8111-111111111111' $$,
+  '42501',
+  'a user cannot change their creation timestamp'
 );
 
 select is(
