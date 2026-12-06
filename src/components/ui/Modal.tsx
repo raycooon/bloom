@@ -39,7 +39,7 @@ export function Modal({ open, onClose, title, description, children, footer }: M
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={handleBackdropClick}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-0 text-ink shadow-float backdrop:bg-ink/40 open:animate-[bloom-modal-in_160ms_ease-out]"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-0 text-ink shadow-float backdrop:bg-ink/40 open:animate-modal-in"
     >
       <div className="flex items-start justify-between gap-4 px-5 pt-5">
         <div>

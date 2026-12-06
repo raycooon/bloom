@@ -38,6 +38,9 @@
   --shadow-float: var(--bloom-shadow-float);
 
   --ease-soft: var(--bloom-ease-soft);
+
+  --animate-page-in: bloom-page-in 180ms var(--bloom-ease-soft) both;
+  --animate-modal-in: bloom-modal-in 160ms var(--bloom-ease-soft) both;
 }
 
 @layer base {
@@ -66,17 +69,6 @@
     outline-offset: 2px;
   }
 
-  @keyframes bloom-modal-in {
-    from {
-      opacity: 0;
-      transform: translateY(6px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -86,5 +78,27 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@keyframes bloom-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bloom-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

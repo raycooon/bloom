@@ -3,6 +3,7 @@ import type { RouteObject } from 'react-router-dom'
 
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { paths } from '@/app/routes'
+import { AppShell } from '@/components/layout/AppShell'
 import { HomePage } from '@/features/home/pages/HomePage'
 
 /**
@@ -12,11 +13,11 @@ import { HomePage } from '@/features/home/pages/HomePage'
 export const appRoutes: RouteObject[] = [
   {
     path: paths.home,
-    element: <HomePage />,
-  },
-  {
-    path: '*',
-    element: <NotFoundPage />,
+    element: <AppShell />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
   },
 ]
 
