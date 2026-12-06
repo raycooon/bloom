@@ -22,6 +22,7 @@ export function AppShell() {
       <div className="lg:pl-[var(--bloom-sidebar-width)]">
         <main
           id="main-content"
+          tabIndex={-1}
           className="mx-auto w-full max-w-[var(--bloom-content-max)] px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12"
         >
           <div key={pathname} className="animate-page-in">
