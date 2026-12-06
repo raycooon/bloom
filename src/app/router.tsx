@@ -4,6 +4,7 @@ import type { RouteObject } from 'react-router-dom'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { paths } from '@/app/routes'
 import { AppShell } from '@/components/layout/AppShell'
+import { AvatarPage } from '@/features/avatar/pages/AvatarPage'
 import { FriendsPage } from '@/features/friends/pages/FriendsPage'
 import { HomePage } from '@/features/home/pages/HomePage'
 import { LeaderboardPage } from '@/features/leaderboard/pages/LeaderboardPage'
@@ -20,6 +21,7 @@ export const appRoutes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: paths.leaderboard, element: <LeaderboardPage /> },
       { path: paths.friends, element: <FriendsPage /> },
+      { path: paths.avatar, element: <AvatarPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
