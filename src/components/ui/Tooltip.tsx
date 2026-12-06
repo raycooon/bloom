@@ -1,0 +1,36 @@
+import type { ReactNode } from 'react'
+
+import { cn } from '@/lib/cn'
+
+export interface TooltipProps {
+  label: string
+  children: ReactNode
+  align?: 'start' | 'center'
+  className?: string
+}
+
+/**
+ * Wraps a small trigger (usually an icon). The trigger itself is keyboard focusable
+ * and carries the same text as an accessible label; the bubble is a visual duplicate.
+ */
+export function Tooltip({ label, children, align = 'center', className }: TooltipProps) {
+  return (
+    <span
+      tabIndex={0}
+      aria-label={label}
+      className={cn('group relative inline-flex items-center text-ink-muted', className)}
+    >
+      {children}
+      <span
+        role="tooltip"
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute bottom-full z-30 mb-2 w-max max-w-60 rounded-lg bg-ink px-2.5 py-1.5 text-left text-xs leading-snug font-normal text-canvas opacity-0 shadow-float transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100',
+          align === 'start' ? 'left-0' : 'left-1/2 -translate-x-1/2',
+        )}
+      >
+        {label}
+      </span>
+    </span>
+  )
+}
