@@ -53,7 +53,7 @@ export function Tabs({ items, value, onChange, idBase, label, className }: TabsP
       aria-label={label}
       onKeyDown={handleKeyDown}
       className={cn(
-        'inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-control bg-canvas-sunken p-1',
+        'inline-flex max-w-full flex-wrap items-center gap-1 rounded-control bg-canvas-sunken p-1',
         className,
       )}
     >
