@@ -56,8 +56,15 @@ export function ActivityHeatmap({ days, showLegend = true, className }: Activity
     const target = sortedDays[bounded]
     if (!target) return
 
+    // Weeks older than ten columns are hidden on phones. Do not move focus to a
+    // day that CSS has removed from layout.
+    const targetButton = gridRef.current?.querySelector<HTMLButtonElement>(
+      `[data-date="${target.date}"]`,
+    )
+    if (!targetButton || targetButton.offsetParent === null) return
+
     setActiveKey(target.date)
-    gridRef.current?.querySelector<HTMLButtonElement>(`[data-date="${target.date}"]`)?.focus()
+    targetButton.focus()
   }
 
   if (days.length === 0) {
@@ -74,8 +81,11 @@ export function ActivityHeatmap({ days, showLegend = true, className }: Activity
           onKeyDown={handleKeyDown}
           className="flex min-w-max gap-2"
         >
-          {weeks.map((week) => (
-            <div key={week[0]?.dateKey ?? 'week'} className="flex flex-col gap-2">
+          {weeks.map((week, index) => (
+            <div
+              key={week[0]?.dateKey ?? 'week'}
+              className={cn('flex flex-col gap-2', index < weeks.length - 10 && 'hidden sm:flex')}
+            >
               {week.map((cell) => {
                 if (!cell.day) {
                   return <span key={cell.dateKey} aria-hidden="true" className="size-4" />
