@@ -9,6 +9,10 @@
 
 begin;
 
+-- Resolve pgTAP from the extensions schema (the hosted harness connects with a
+-- temporary login role whose default search_path is "$user", public).
+set local search_path = extensions, public;
+
 create extension if not exists pgtap with schema extensions;
 
 select plan(20);
