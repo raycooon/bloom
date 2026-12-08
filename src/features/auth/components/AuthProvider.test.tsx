@@ -19,12 +19,14 @@ function createFakeAuthClient(initialSession: Session | null) {
   let callback: AuthCallback | null = null
   const unsubscribe = vi.fn()
 
+  const onAuthStateChange = vi.fn((nextCallback: AuthCallback) => {
+    callback = nextCallback
+    return { data: { subscription: { unsubscribe } } }
+  })
+
   const client = {
     auth: {
-      onAuthStateChange: vi.fn((nextCallback: AuthCallback) => {
-        callback = nextCallback
-        return { data: { subscription: { unsubscribe } } }
-      }),
+      onAuthStateChange,
       getSession: vi.fn(async () => ({ data: { session: initialSession }, error: null })),
       signOut: vi.fn(async () => ({ error: null })),
     },
@@ -36,6 +38,7 @@ function createFakeAuthClient(initialSession: Session | null) {
       act(() => callback?.(event, session))
     },
     unsubscribe,
+    onAuthStateChange,
   }
 }
 
@@ -119,6 +122,29 @@ describe('AuthProvider', () => {
     expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated')
     expect(screen.getByTestId('recovery')).toHaveTextContent('false')
     expect(window.sessionStorage.getItem('bloom.password-recovery')).toBeNull()
+  })
+
+  it('exposes the auth context to descendants through useAuth', () => {
+    const { client, onAuthStateChange } = createFakeAuthClient(null)
+
+    function ClientProbe() {
+      const { client: contextClient } = useAuth()
+      return (
+        <span data-testid="client">
+          {contextClient === client ? 'same-client' : 'other-client'}
+        </span>
+      )
+    }
+
+    render(
+      <AuthProvider client={client}>
+        <ClientProbe />
+      </AuthProvider>,
+    )
+
+    expect(screen.getByTestId('client')).toHaveTextContent('same-client')
+    // One provider must not create a second session listener.
+    expect(onAuthStateChange).toHaveBeenCalledTimes(1)
   })
 
   it('reports unconfigured when no client is available', () => {
