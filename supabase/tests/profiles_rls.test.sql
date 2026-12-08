@@ -94,6 +94,7 @@ select throws_ok(
     )
   $$,
   '22023',
+  null::text,
   'signup rejects an invalid username'
 );
 
@@ -130,46 +131,46 @@ select lives_ok(
 select throws_ok(
   $$ update public.profiles set total_xp = 5000 where id = '11111111-1111-4111-8111-111111111111' $$,
   '42501',
+  null::text,
   'a user cannot write their own XP'
 );
 
 select throws_ok(
   $$ update public.profiles set current_level = 50 where id = '11111111-1111-4111-8111-111111111111' $$,
   '42501',
+  null::text,
   'a user cannot write their own level'
 );
 
 select throws_ok(
   $$ update public.profiles set username = 'alice2' where id = '11111111-1111-4111-8111-111111111111' $$,
   '42501',
+  null::text,
   'a user cannot change their username'
 );
 
 select throws_ok(
   $$ update public.profiles set id = '55555555-5555-4555-8555-555555555555' where id = '11111111-1111-4111-8111-111111111111' $$,
   '42501',
+  null::text,
   'a user cannot change their profile id'
 );
 
 select throws_ok(
   $$ update public.profiles set created_at = now() - interval '1 day' where id = '11111111-1111-4111-8111-111111111111' $$,
   '42501',
+  null::text,
   'a user cannot change their creation timestamp'
 );
 
-select is(
-  (
-    with changed as (
-      update public.profiles
-      set display_name = 'Owned'
-      where id = '22222222-2222-4222-8222-222222222222'
-      returning 1
-    )
-    select count(*) from changed
-  ),
-  0::bigint,
-  'a user cannot update another user profile'
-);
+with changed as (
+  update public.profiles
+  set display_name = 'Owned'
+  where id = '22222222-2222-4222-8222-222222222222'
+  returning 1
+)
+select is(count(*), 0::bigint, 'a user cannot update another user profile')
+from changed;
 
 select throws_ok(
   $$
@@ -177,6 +178,7 @@ select throws_ok(
     values ('44444444-4444-4444-8444-444444444444', 'mallory', 'Mallory')
   $$,
   '42501',
+  null::text,
   'clients cannot insert profiles directly'
 );
 
@@ -208,6 +210,7 @@ set local role anon;
 select throws_ok(
   $$ select * from public.profiles $$,
   '42501',
+  null::text,
   'anonymous requests cannot read profiles'
 );
 
