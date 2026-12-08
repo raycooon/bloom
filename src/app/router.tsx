@@ -4,6 +4,9 @@ import type { RouteObject } from 'react-router-dom'
 import { NotFoundPage } from '@/app/pages/NotFoundPage'
 import { paths } from '@/app/routes'
 import { AppShell } from '@/components/layout/AppShell'
+import { RedirectIfAuthenticated } from '@/features/auth/components/RedirectIfAuthenticated'
+import { RequireAuth } from '@/features/auth/components/RequireAuth'
+import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { AvatarPage } from '@/features/avatar/pages/AvatarPage'
 import { FriendsPage } from '@/features/friends/pages/FriendsPage'
 import { HomePage } from '@/features/home/pages/HomePage'
@@ -17,8 +20,20 @@ import { SettingsPage } from '@/features/settings/pages/SettingsPage'
  */
 export const appRoutes: RouteObject[] = [
   {
+    path: paths.login,
+    element: (
+      <RedirectIfAuthenticated>
+        <LoginPage />
+      </RedirectIfAuthenticated>
+    ),
+  },
+  {
     path: paths.home,
-    element: <AppShell />,
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <HomePage /> },
       { path: paths.leaderboard, element: <LeaderboardPage /> },

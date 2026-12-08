@@ -106,8 +106,12 @@ test('keyboard users can skip to content and operate the heatmap and tabs', asyn
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/')
 
-  await page.keyboard.press('Tab')
+  // Session restoration renders a status screen first; the shell only becomes the
+  // tabbable document once authentication is confirmed.
   const skipLink = page.getByRole('link', { name: 'Skip to content' })
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+
+  await page.keyboard.press('Tab')
   await expect(skipLink).toBeFocused()
   expect(await skipLink.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe(
     'none',

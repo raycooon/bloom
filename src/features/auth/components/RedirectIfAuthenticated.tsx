@@ -20,7 +20,9 @@ export function RedirectIfAuthenticated({ children }: { children: ReactNode }) {
   }
 
   if (status === 'authenticated') {
-    return <Navigate to={safeRedirectPath(location.state)} replace />
+    // `from` is written by RequireAuth when it turns an unauthenticated deep link away.
+    const state = location.state as { from?: unknown } | null
+    return <Navigate to={safeRedirectPath(state?.from)} replace />
   }
 
   return <>{children}</>

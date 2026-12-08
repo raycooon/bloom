@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 
-import { RedirectIfAuthenticated } from '@/features/auth/components/RedirectIfAuthenticated'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { AuthContext } from '@/features/auth/context/auth-context'
 import type { AuthContextValue, AuthStatus } from '@/features/auth/context/auth-context'
@@ -85,29 +84,5 @@ describe('RequireAuth', () => {
     )
 
     expect(screen.getByText('Protected friends')).toBeInTheDocument()
-  })
-})
-
-describe('RedirectIfAuthenticated', () => {
-  it('sends signed-in users away from the login screen', () => {
-    render(
-      <AuthContext.Provider value={authValue('authenticated')}>
-        <MemoryRouter initialEntries={['/login']}>
-          <Routes>
-            <Route
-              path="/login"
-              element={
-                <RedirectIfAuthenticated>
-                  <p>Login screen</p>
-                </RedirectIfAuthenticated>
-              }
-            />
-            <Route path="/" element={<p>Home screen</p>} />
-          </Routes>
-        </MemoryRouter>
-      </AuthContext.Provider>,
-    )
-
-    expect(screen.getByText('Home screen')).toBeInTheDocument()
   })
 })

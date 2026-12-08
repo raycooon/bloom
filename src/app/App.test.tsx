@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import type { Session } from '@supabase/supabase-js'
 import type { BloomSupabaseClient } from '@/lib/supabase/client'
 
 import { App } from '@/app/App'
@@ -15,7 +16,7 @@ vi.mock('@/lib/supabase/client', () => ({
   getSupabaseClient: () => clientRef.current,
 }))
 
-function createFakeClient() {
+function createFakeClient(session: Session | null = null) {
   const onAuthStateChange = vi.fn(() => ({
     data: { subscription: { unsubscribe: vi.fn() } },
   }))
@@ -23,7 +24,7 @@ function createFakeClient() {
   const client = {
     auth: {
       onAuthStateChange,
-      getSession: vi.fn(async () => ({ data: { session: null }, error: null })),
+      getSession: vi.fn(async () => ({ data: { session }, error: null })),
       signOut: vi.fn(async () => ({ error: null })),
     },
   } as unknown as BloomSupabaseClient
@@ -47,20 +48,35 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { level: 1, name: /Maya/ })).not.toBeInTheDocument()
   })
 
-  it('mounts the auth provider above the router for the whole application tree', async () => {
+  it('mounts the auth provider above the router and shows login when signed out', async () => {
     const { client, onAuthStateChange } = createFakeClient()
     clientRef.current = client
 
     render(<App />)
 
     // AppContent calls useAuth() to choose between setup instructions and the router,
-    // so the dashboard rendering at all proves the provider is mounted above it.
-    expect(await screen.findByRole('heading', { level: 1, name: /Maya/ })).toBeInTheDocument()
+    // so the login screen rendering at all proves the provider is mounted above it.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: 'Connect Bloom to Supabase' }),
     ).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument()
 
     // A single provider mounts a single session listener.
     expect(onAuthStateChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('enters the shell directly once a stored session is restored', async () => {
+    const session = { user: { id: 'user-1' } } as unknown as Session
+    const { client } = createFakeClient(session)
+    clientRef.current = client
+
+    render(<App />)
+
+    // No login screen in between: RequireAuth holds the loading gate until getSession
+    // resolves, then releases the shell.
+    expect(await screen.findByRole('heading', { level: 1, name: /Maya/ })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 1, name: 'Sign in' })).not.toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Primary' })).toBeInTheDocument()
   })
 })

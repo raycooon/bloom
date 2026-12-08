@@ -1,5 +1,15 @@
 import { defineConfig, devices } from '@playwright/test'
 
+import { STORAGE_STATE } from './e2e/support/local-supabase.ts'
+
+const PORT = 5174
+const BASE_URL = `http://localhost:${PORT}`
+
+/**
+ * E2E runs against the local Supabase stack through Vite's `e2e` mode, so
+ * `.env.e2e.local` takes precedence over any developer `.env.local`. A hosted project is
+ * never contacted: `e2e/support/local-supabase.ts` rejects non-local URLs.
+ */
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -7,18 +17,31 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: BASE_URL,
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
+    command: `npm run dev -- --mode e2e --port ${PORT} --strictPort`,
+    url: BASE_URL,
     reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
+    timeout: 120_000,
   },
   projects: [
     {
-      name: 'chromium',
+      name: 'setup',
+      testMatch: /auth\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'app',
+      testIgnore: /auth\.(setup|spec)\.ts/,
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
+    },
+    {
+      name: 'guest',
+      testMatch: /auth\.spec\.ts/,
+      dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],

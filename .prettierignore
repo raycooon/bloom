@@ -10,3 +10,6 @@ blob-report/
 
 package-lock.json
 skills-lock.json
+
+# Local Supabase CLI state written by `supabase start`.
+supabase/.temp/
