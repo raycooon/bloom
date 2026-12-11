@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 
@@ -7,8 +7,16 @@ import { AuthContext } from '@/features/auth/context/auth-context'
 import type { AuthStatus } from '@/features/auth/context/auth-context'
 import {
   clearPasswordRecovery,
+  clearPasswordRecoveryComplete,
+  completedRecoverySessionId,
+  hasCompletedPasswordRecovery,
   hasPasswordRecoveryMarker,
+  isRecoveryRedirect,
+  isRecoverySession,
   markPasswordRecovery,
+  markPasswordRecoveryComplete,
+  readRecoveryAccessToken,
+  sessionIdFromAccessToken,
 } from '@/features/auth/lib/recovery'
 import { getSupabaseClient } from '@/lib/supabase/client'
 import type { BloomSupabaseClient } from '@/lib/supabase/client'
@@ -24,25 +32,87 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
 
   const [status, setStatus] = useState<AuthStatus>(client ? 'loading' : 'unconfigured')
   const [session, setSession] = useState<Session | null>(null)
-  const [isPasswordRecovery, setIsPasswordRecovery] = useState(hasPasswordRecoveryMarker)
+  // The fragment is read synchronously because auth-js announces PASSWORD_RECOVERY only
+  // after saving the session, which would otherwise leave one render where a guards-first
+  // route tree treats the recovery session as an ordinary signed-in session. It only
+  // seeds the flag: reconcileRecovery below insists the session itself came from an
+  // emailed link before the reset screen is reachable.
+  const [seededFromUrl] = useState(() => isRecoveryRedirect())
+  // Held in memory only; it is compared with the restored session, never persisted.
+  const [seededToken] = useState(() => readRecoveryAccessToken())
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(
+    () => hasPasswordRecoveryMarker() || seededFromUrl,
+  )
+  // Last-resort latch for this tab only when neither localStorage nor the shared
+  // cookie can persist completion; it cannot protect independently opened tabs.
+  const completionRef = useRef(false)
 
   useEffect(() => {
     if (!client) return
 
     let active = true
+    let seedPending = seededFromUrl
+
+    // One source of truth for the recovery flag, used by events and by the restored
+    // session alike. A URL fragment or a marker alone is never enough: the session must
+    // carry an emailed-link AMR and may not have already completed a recovery. A seed
+    // also has to be the fragment that created this exact session, so a forged token
+    // cannot borrow an existing recovery session. SIGNED_OUT has no session and clears,
+    // while a restored recovery session still passes on refresh.
+    const reconcileRecovery = (nextSession: Session | null) => {
+      const seeded = seedPending
+      seedPending = false
+
+      const seedMatchesSession =
+        seeded && seededToken !== null && nextSession?.access_token === seededToken
+      const completed = completionRef.current || hasCompletedPasswordRecovery()
+
+      const authorized =
+        !completed &&
+        isRecoverySession(nextSession) &&
+        (hasPasswordRecoveryMarker() || seedMatchesSession)
+
+      if (authorized) markPasswordRecovery()
+      else clearPasswordRecovery()
+
+      setIsPasswordRecovery(authorized)
+    }
+
+    /** Only a fresh emailed link, sign-out or an ordinary sign-in ends the latch. */
+    const clearCompletionLatch = () => {
+      clearPasswordRecoveryComplete()
+      completionRef.current = false
+    }
 
     const { data } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return
 
+      // A PASSWORD_RECOVERY event is not proof of a new link: replaying the completed
+      // recovery URL also produces one. Only a different GoTrue session may reopen
+      // recovery; the same session (or one whose identity cannot be established) keeps
+      // the latch and stays closed. Mark first so reconciliation sees the marker.
       if (event === 'PASSWORD_RECOVERY') {
-        markPasswordRecovery()
-        setIsPasswordRecovery(true)
+        const incomingSessionId = sessionIdFromAccessToken(nextSession?.access_token)
+        const storedSessionId = completedRecoverySessionId()
+        const latched = completionRef.current || hasCompletedPasswordRecovery()
+        const isNewRecovery =
+          !latched ||
+          (storedSessionId !== null &&
+            incomingSessionId !== null &&
+            incomingSessionId !== storedSessionId)
+
+        if (isNewRecovery) {
+          clearCompletionLatch()
+          markPasswordRecovery()
+        }
+      } else if (
+        event === 'SIGNED_OUT' ||
+        (event === 'SIGNED_IN' && !isRecoverySession(nextSession))
+      ) {
+        clearCompletionLatch()
       }
 
-      if (event === 'SIGNED_OUT') {
-        clearPasswordRecovery()
-        setIsPasswordRecovery(false)
-      }
+      reconcileRecovery(nextSession)
 
       setSession(nextSession)
       setStatus(nextSession ? 'authenticated' : 'unauthenticated')
@@ -54,11 +124,13 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
       .getSession()
       .then(({ data: { session: restored } }) => {
         if (!active) return
+        reconcileRecovery(restored)
         setSession(restored)
         setStatus(restored ? 'authenticated' : 'unauthenticated')
       })
       .catch(() => {
         if (!active) return
+        reconcileRecovery(null)
         setSession(null)
         setStatus('unauthenticated')
       })
@@ -67,18 +139,30 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
       active = false
       data.subscription.unsubscribe()
     }
-  }, [client])
+  }, [client, seededFromUrl, seededToken])
 
   const signOut = useCallback(async () => {
     if (!client) return
 
     await signOutRequest(client)
 
+    clearPasswordRecoveryComplete()
+    completionRef.current = false
     clearPasswordRecovery()
     setIsPasswordRecovery(false)
     setSession(null)
     setStatus('unauthenticated')
   }, [client])
+
+  const completePasswordRecovery = useCallback(() => {
+    // Latch before clearing: the leftover `otp` session must never open recovery again.
+    // Its session id is what later distinguishes a new link from a replay; when it cannot
+    // be read the latch is still persisted without an id, which fails closed.
+    markPasswordRecoveryComplete(sessionIdFromAccessToken(session?.access_token))
+    completionRef.current = true
+    clearPasswordRecovery()
+    setIsPasswordRecovery(false)
+  }, [session])
 
   const value = useMemo(
     () => ({
@@ -88,8 +172,9 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
       isPasswordRecovery,
       client,
       signOut,
+      completePasswordRecovery,
     }),
-    [status, session, isPasswordRecovery, client, signOut],
+    [status, session, isPasswordRecovery, client, signOut, completePasswordRecovery],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

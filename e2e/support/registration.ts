@@ -62,6 +62,21 @@ export async function createLocalAccount(config: LocalE2EConfig, values: Registr
   })
 }
 
+/**
+ * Requests another recovery email without the UI. Needed for flows that start while the
+ * browser is still signed in, where the reset-request screen redirects away.
+ */
+export async function requestRecoveryWithoutUi(
+  config: LocalE2EConfig,
+  email: string,
+  redirectTo: string,
+): Promise<void> {
+  const client = createLocalClient(config)
+  const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo })
+
+  if (error) throw new Error(`Could not request a recovery email (${error.message}).`)
+}
+
 /** True when the credentials can open a session, which proves the user was created. */
 export async function canSignIn(config: LocalE2EConfig, values: RegistrationValues) {
   const client = createLocalClient(config)

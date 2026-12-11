@@ -6,14 +6,15 @@ import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { AuthContext } from '@/features/auth/context/auth-context'
 import type { AuthContextValue, AuthStatus } from '@/features/auth/context/auth-context'
 
-function authValue(status: AuthStatus): AuthContextValue {
+function authValue(status: AuthStatus, isPasswordRecovery = false): AuthContextValue {
   return {
     status,
     user: null,
     session: null,
-    isPasswordRecovery: false,
+    isPasswordRecovery,
     client: null,
     signOut: async () => {},
+    completePasswordRecovery: () => {},
   }
 }
 
@@ -84,5 +85,29 @@ describe('RequireAuth', () => {
     )
 
     expect(screen.getByText('Protected friends')).toBeInTheDocument()
+  })
+
+  it('sends an active recovery session to the reset screen instead of the app', () => {
+    render(
+      <AuthContext.Provider value={authValue('authenticated', true)}>
+        <MemoryRouter initialEntries={['/friends']}>
+          <Routes>
+            <Route
+              path="/friends"
+              element={
+                <RequireAuth>
+                  <p>Protected friends</p>
+                </RequireAuth>
+              }
+            />
+            <Route path="/reset-password" element={<p>Reset screen</p>} />
+            <Route path="/login" element={<p>Login screen</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    expect(screen.getByText('Reset screen')).toBeInTheDocument()
+    expect(screen.queryByText('Protected friends')).not.toBeInTheDocument()
   })
 })

@@ -6,8 +6,10 @@ import { paths } from '@/app/routes'
 import { AppShell } from '@/components/layout/AppShell'
 import { RedirectIfAuthenticated } from '@/features/auth/components/RedirectIfAuthenticated'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
+import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
 import { AvatarPage } from '@/features/avatar/pages/AvatarPage'
 import { FriendsPage } from '@/features/friends/pages/FriendsPage'
 import { HomePage } from '@/features/home/pages/HomePage'
@@ -35,6 +37,20 @@ export const appRoutes: RouteObject[] = [
         <RegisterPage />
       </RedirectIfAuthenticated>
     ),
+  },
+  {
+    path: paths.forgotPassword,
+    element: (
+      <RedirectIfAuthenticated>
+        <ForgotPasswordPage />
+      </RedirectIfAuthenticated>
+    ),
+  },
+  {
+    // Deliberately outside RedirectIfAuthenticated: a recovery link signs the user in,
+    // and this screen is the only place that session may go.
+    path: paths.resetPassword,
+    element: <ResetPasswordPage />,
   },
   {
     path: paths.home,

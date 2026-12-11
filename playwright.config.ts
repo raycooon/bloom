@@ -34,13 +34,13 @@ export default defineConfig({
     },
     {
       name: 'app',
-      testIgnore: /(auth\.(setup|spec)|register\.spec)\.ts/,
+      testIgnore: /(auth\.(setup|spec)|register\.spec|recovery\.spec)\.ts/,
       dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
     },
     {
       name: 'guest',
-      testMatch: /(auth|register)\.spec\.ts/,
+      testMatch: /(auth|register|recovery)\.spec\.ts/,
       dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'] },
     },

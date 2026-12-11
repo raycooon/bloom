@@ -6,7 +6,7 @@ import { FullPageStatus } from '@/components/ui/FullPageStatus'
 import { useAuth } from '@/features/auth/context/auth-context'
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { status } = useAuth()
+  const { status, isPasswordRecovery } = useAuth()
   const location = useLocation()
 
   if (status === 'loading') {
@@ -16,6 +16,12 @@ export function RequireAuth({ children }: { children: ReactNode }) {
         description="One moment while we open your Bloom space."
       />
     )
+  }
+
+  // A recovery link signs the user in, so without this a link could be used to browse
+  // the app instead of only choosing a new password.
+  if (status === 'authenticated' && isPasswordRecovery) {
+    return <Navigate to={paths.resetPassword} replace />
   }
 
   if (status === 'unauthenticated') {

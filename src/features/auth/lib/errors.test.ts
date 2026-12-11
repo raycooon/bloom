@@ -92,6 +92,17 @@ describe('describeAuthError', () => {
 
   it('maps an expired recovery session', () => {
     expect(describeAuthError({ code: 'session_not_found' }).code).toBe('session-expired')
+    expect(describeAuthError({ code: 'otp_expired' }).code).toBe('session-expired')
+  })
+
+  it('maps a missing recovery session before the request reaches Supabase', () => {
+    const error = describeAuthError({
+      name: 'AuthSessionMissingError',
+      message: 'Auth session missing!',
+    })
+
+    expect(error.code).toBe('session-expired')
+    expect(error.message).toMatch(/request a new password reset email/i)
   })
 
   it('falls back to a generic message without leaking details', () => {

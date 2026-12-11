@@ -110,6 +110,7 @@ export function describeAuthError(error: unknown): AuthError {
       return new AuthError('rate-limited', 'Too many attempts. Wait a minute, then try again.')
     case 'session_not_found':
     case 'invalid_refresh_token':
+    case 'otp_expired':
       return new AuthError(
         'session-expired',
         'This link has expired. Request a new password reset email.',
@@ -120,6 +121,14 @@ export function describeAuthError(error: unknown): AuthError {
       return new AuthError('email-in-use', 'Enter a valid email address.', 'email')
     default:
       break
+  }
+
+  // updateUser without a live recovery session fails this way before hitting the API.
+  if (like.name === 'AuthSessionMissingError' || lowercase.includes('auth session missing')) {
+    return new AuthError(
+      'session-expired',
+      'This link has expired. Request a new password reset email.',
+    )
   }
 
   if (lowercase.includes('invalid login credentials')) {

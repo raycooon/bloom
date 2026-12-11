@@ -20,6 +20,7 @@ function authValue(client: BloomSupabaseClient): AuthContextValue {
     isPasswordRecovery: false,
     client,
     signOut: async () => {},
+    completePasswordRecovery: () => {},
   }
 }
 
@@ -149,15 +150,17 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Home screen')).toBeInTheDocument()
   })
 
-  it('links to registration and keeps recovery marked as upcoming', () => {
+  it('links to registration and password recovery', () => {
     renderLogin(createClient(vi.fn()))
 
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/register',
     )
-    expect(screen.getByText('Reset it')).toBeInTheDocument()
-    expect(screen.getByText('Coming in Stage 4')).toBeInTheDocument()
-    expect(screen.queryByText('Coming in Stage 3')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Reset it' })).toHaveAttribute(
+      'href',
+      '/forgot-password',
+    )
+    expect(screen.queryByText('Coming in Stage 4')).not.toBeInTheDocument()
   })
 })

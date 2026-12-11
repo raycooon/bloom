@@ -3,7 +3,6 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { paths } from '@/app/routes'
-import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { TextField } from '@/components/ui/TextField'
 import { signIn } from '@/features/auth/api/auth'
@@ -99,8 +98,12 @@ export function LoginPage() {
 
       <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-ink-subtle">
         Forgot your password?
-        <span className="font-medium text-ink">Reset it</span>
-        <Badge tone="outline">Coming in Stage 4</Badge>
+        <Link
+          to={paths.forgotPassword}
+          className="rounded-control font-medium text-ink underline underline-offset-4"
+        >
+          Reset it
+        </Link>
       </p>
     </>
   )

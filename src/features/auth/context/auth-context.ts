@@ -12,6 +12,8 @@ export interface AuthContextValue {
   isPasswordRecovery: boolean
   client: BloomSupabaseClient | null
   signOut: () => Promise<void>
+  /** Ends the recovery-only UI state while keeping the now-updated session signed in. */
+  completePasswordRecovery: () => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)
