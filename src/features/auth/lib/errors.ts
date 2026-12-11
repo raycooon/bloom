@@ -63,13 +63,6 @@ export function describeAuthError(error: unknown): AuthError {
   const lowercase = message.toLowerCase()
   const code = text(like.code)
 
-  if (isNetworkFailure(like)) {
-    return new AuthError(
-      'network',
-      'We could not reach Bloom’s server. Check your connection and try again.',
-    )
-  }
-
   if (lowercase.includes('profiles_username_unique') || lowercase.includes('duplicate key')) {
     return new AuthError(
       'username-taken',
@@ -141,13 +134,26 @@ export function describeAuthError(error: unknown): AuthError {
     )
   }
 
-  // Supabase wraps signup trigger failures in a generic message. After client-side
-  // validation, the only expected trigger failure is the unique username index.
+  // GoTrue wraps every exception raised by the signup trigger in this one generic
+  // message, so the client cannot distinguish a duplicate username from any other
+  // trigger failure. Client-side validation rules out the format and length failures,
+  // which leaves the unique index as the expected cause; the copy stays neutral
+  // because the specific cause is not proven.
   if (lowercase.includes('database error saving new user')) {
     return new AuthError(
       'username-taken',
-      'That username is already taken. Try another.',
+      "We couldn't create your account with that username. Try a different one.",
       'username',
+    )
+  }
+
+  // Supabase reports every 5xx as a retryable fetch error, including the trigger
+  // failure above. Known signup messages are matched first so a rejected signup is
+  // never described as a connection problem.
+  if (isNetworkFailure(like)) {
+    return new AuthError(
+      'network',
+      'We could not reach Bloom’s server. Check your connection and try again.',
     )
   }
 

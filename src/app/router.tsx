@@ -7,6 +7,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { RedirectIfAuthenticated } from '@/features/auth/components/RedirectIfAuthenticated'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
+import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { AvatarPage } from '@/features/avatar/pages/AvatarPage'
 import { FriendsPage } from '@/features/friends/pages/FriendsPage'
 import { HomePage } from '@/features/home/pages/HomePage'
@@ -24,6 +25,14 @@ export const appRoutes: RouteObject[] = [
     element: (
       <RedirectIfAuthenticated>
         <LoginPage />
+      </RedirectIfAuthenticated>
+    ),
+  },
+  {
+    path: paths.register,
+    element: (
+      <RedirectIfAuthenticated>
+        <RegisterPage />
       </RedirectIfAuthenticated>
     ),
   },

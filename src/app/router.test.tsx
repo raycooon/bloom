@@ -58,6 +58,24 @@ describe('app routes', () => {
     expect(screen.queryByRole('heading', { level: 1, name: 'Sign in' })).not.toBeInTheDocument()
   })
 
+  it('renders the registration screen for a signed-out visitor', async () => {
+    renderAt('/register')
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Create your account' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeInTheDocument()
+  })
+
+  it('sends a signed-in visitor away from the registration screen', async () => {
+    renderAt('/register', SESSION)
+
+    expect(await screen.findByRole('heading', { level: 1, name: /Maya/ })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { level: 1, name: 'Create your account' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('renders the not-found page for unknown paths inside the protected shell', async () => {
     renderAt('/this-page-does-not-exist', SESSION)
 

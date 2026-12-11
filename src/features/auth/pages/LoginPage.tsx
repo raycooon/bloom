@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-import { BloomMark } from '@/components/layout/Brand'
+import { paths } from '@/app/routes'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { TextField } from '@/components/ui/TextField'
 import { signIn } from '@/features/auth/api/auth'
+import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { useAuth } from '@/features/auth/context/auth-context'
 import { AuthError } from '@/features/auth/lib/errors'
 import { safeRedirectPath } from '@/features/auth/lib/redirect'
@@ -85,72 +85,73 @@ export function LoginPage() {
     }
   }
 
-  return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-5 py-12">
-      <BloomMark size={40} />
-
-      <h1 className="mt-5 text-center text-xl font-semibold tracking-tight text-ink">Sign in</h1>
-      <p className="mt-1.5 max-w-sm text-center text-sm text-ink-subtle">
-        Welcome back. Pick up your focus streak where you left it.
+  const footer = (
+    <>
+      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-ink-subtle">
+        New to Bloom?
+        <Link
+          to={paths.register}
+          className="rounded-control font-medium text-ink underline underline-offset-4"
+        >
+          Create an account
+        </Link>
       </p>
 
-      <Card className="mt-6 w-full max-w-sm p-5">
-        <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-4">
-          <TextField
-            id="login-email"
-            label="Email"
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            autoCapitalize="none"
-            spellCheck={false}
-            value={values.email}
-            onChange={handleChange('email')}
-            error={errors.email}
-            disabled={isSubmitting}
-          />
+      <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-ink-subtle">
+        Forgot your password?
+        <span className="font-medium text-ink">Reset it</span>
+        <Badge tone="outline">Coming in Stage 4</Badge>
+      </p>
+    </>
+  )
 
-          <TextField
-            id="login-password"
-            label="Password"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            value={values.password}
-            onChange={handleChange('password')}
-            error={errors.password}
-            disabled={isSubmitting}
-          />
+  return (
+    <AuthLayout
+      title="Sign in"
+      description="Welcome back. Pick up your focus streak where you left it."
+      footer={footer}
+    >
+      <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-4">
+        <TextField
+          id="login-email"
+          label="Email"
+          type="email"
+          name="email"
+          autoComplete="email"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={values.email}
+          onChange={handleChange('email')}
+          error={errors.email}
+          disabled={isSubmitting}
+        />
 
-          {formError ? (
-            <div
-              role="alert"
-              className="rounded-control border border-danger px-3 py-2 text-sm font-medium text-danger"
-            >
-              {formError}
-            </div>
-          ) : null}
+        <TextField
+          id="login-password"
+          label="Password"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          value={values.password}
+          onChange={handleChange('password')}
+          error={errors.password}
+          disabled={isSubmitting}
+        />
 
-          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? 'Signing in…' : 'Sign in'}
-          </Button>
-        </form>
-      </Card>
+        {formError ? (
+          <div
+            role="alert"
+            className="rounded-control border border-danger px-3 py-2 text-sm font-medium text-danger"
+          >
+            {formError}
+          </div>
+        ) : null}
 
-      <div className="mt-5 w-full max-w-sm space-y-3 text-sm">
-        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-ink-subtle">
-          New to Bloom?
-          <span className="font-medium text-ink">Create an account</span>
-          <Badge tone="outline">Coming in Stage 3</Badge>
-        </p>
-
-        <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-ink-subtle">
-          Forgot your password?
-          <span className="font-medium text-ink">Reset it</span>
-          <Badge tone="outline">Coming in Stage 4</Badge>
-        </p>
-      </div>
-    </div>
+        <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? 'Signing in…' : 'Sign in'}
+        </Button>
+      </form>
+    </AuthLayout>
   )
 }

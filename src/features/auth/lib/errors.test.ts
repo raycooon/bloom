@@ -54,6 +54,18 @@ describe('describeAuthError', () => {
     expect(error.field).toBe('username')
   })
 
+  it('keeps a 500 trigger failure on the username field instead of calling it a connection problem', () => {
+    const error = describeAuthError({
+      name: 'AuthRetryableFetchError',
+      status: 500,
+      message: 'Database error saving new user',
+    })
+
+    expect(error.code).toBe('username-taken')
+    expect(error.field).toBe('username')
+    expect(error.message).not.toMatch(/could not reach/i)
+  })
+
   it('maps the signup trigger validation message', () => {
     const error = describeAuthError({
       message: 'Username must be 3-20 characters using letters, numbers and underscores.',

@@ -149,13 +149,15 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Home screen')).toBeInTheDocument()
   })
 
-  it('keeps the upcoming account and recovery options visible without navigating', () => {
+  it('links to registration and keeps recovery marked as upcoming', () => {
     renderLogin(createClient(vi.fn()))
 
-    expect(screen.getByText('Create an account')).toBeInTheDocument()
-    expect(screen.getByText('Coming in Stage 3')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      '/register',
+    )
     expect(screen.getByText('Reset it')).toBeInTheDocument()
     expect(screen.getByText('Coming in Stage 4')).toBeInTheDocument()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByText('Coming in Stage 3')).not.toBeInTheDocument()
   })
 })
