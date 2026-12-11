@@ -12,7 +12,10 @@ function createClient(signInWithPassword: ReturnType<typeof vi.fn>): BloomSupaba
   return { auth: { signInWithPassword } } as unknown as BloomSupabaseClient
 }
 
-function authValue(client: BloomSupabaseClient): AuthContextValue {
+function authValue(
+  client: BloomSupabaseClient,
+  signOutWarning: string | null = null,
+): AuthContextValue {
   return {
     status: 'unauthenticated',
     user: null,
@@ -20,13 +23,18 @@ function authValue(client: BloomSupabaseClient): AuthContextValue {
     isPasswordRecovery: false,
     client,
     signOut: async () => {},
+    signOutWarning,
     completePasswordRecovery: () => {},
   }
 }
 
-function renderLogin(client: BloomSupabaseClient, state?: unknown) {
+function renderLogin(
+  client: BloomSupabaseClient,
+  state?: unknown,
+  signOutWarning: string | null = null,
+) {
   return render(
-    <AuthContext.Provider value={authValue(client)}>
+    <AuthContext.Provider value={authValue(client, signOutWarning)}>
       <MemoryRouter initialEntries={[{ pathname: '/login', state }]}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -148,6 +156,19 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
     expect(await screen.findByText('Home screen')).toBeInTheDocument()
+  })
+
+  it('explains a sign-out that could not reach the server', () => {
+    renderLogin(
+      createClient(vi.fn()),
+      undefined,
+      'You are signed out on this device, but we could not reach Bloom’s server to end the session remotely.',
+    )
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'You are signed out on this device, but we could not reach Bloom’s server to end the session remotely.',
+    )
   })
 
   it('links to registration and password recovery', () => {

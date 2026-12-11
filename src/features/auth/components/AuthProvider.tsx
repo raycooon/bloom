@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js'
 import { signOut as signOutRequest } from '@/features/auth/api/auth'
 import { AuthContext } from '@/features/auth/context/auth-context'
 import type { AuthStatus } from '@/features/auth/context/auth-context'
+import { AuthError } from '@/features/auth/lib/errors'
 import {
   clearPasswordRecovery,
   clearPasswordRecoveryComplete,
@@ -46,6 +47,7 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
   // Last-resort latch for this tab only when neither localStorage nor the shared
   // cookie can persist completion; it cannot protect independently opened tabs.
   const completionRef = useRef(false)
+  const [signOutWarning, setSignOutWarning] = useState<string | null>(null)
 
   useEffect(() => {
     if (!client) return
@@ -112,6 +114,10 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
         clearCompletionLatch()
       }
 
+      // A new session proves the account is reachable again, so an earlier warning
+      // about the revoke request no longer describes the current state.
+      if (event === 'SIGNED_IN') setSignOutWarning(null)
+
       reconcileRecovery(nextSession)
 
       setSession(nextSession)
@@ -135,8 +141,33 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
         setStatus('unauthenticated')
       })
 
+    // A bfcache restore can bring back a document whose React state still says
+    // authenticated even though the session was removed (for example by signing out in
+    // this tab and leaving the page). Re-reading storage on restore closes that window.
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return
+
+      void client.auth
+        .getSession()
+        .then(({ data: { session: restored } }) => {
+          if (!active) return
+          reconcileRecovery(restored)
+          setSession(restored)
+          setStatus(restored ? 'authenticated' : 'unauthenticated')
+        })
+        .catch(() => {
+          if (!active) return
+          reconcileRecovery(null)
+          setSession(null)
+          setStatus('unauthenticated')
+        })
+    }
+
+    window.addEventListener('pageshow', handlePageShow)
+
     return () => {
       active = false
+      window.removeEventListener('pageshow', handlePageShow)
       data.subscription.unsubscribe()
     }
   }, [client, seededFromUrl, seededToken])
@@ -144,7 +175,20 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
   const signOut = useCallback(async () => {
     if (!client) return
 
-    await signOutRequest(client)
+    setSignOutWarning(null)
+
+    try {
+      await signOutRequest(client)
+    } catch (error) {
+      // auth-js removes the session and emits SIGNED_OUT before it asks the server to
+      // revoke the refresh token, so the device is already signed out. Report the
+      // remote failure but never keep the user inside the shell.
+      setSignOutWarning(
+        error instanceof AuthError && error.code === 'network'
+          ? 'You are signed out on this device, but we could not reach Bloom’s server to end the session remotely.'
+          : 'You are signed out on this device, but we could not confirm the session was ended remotely.',
+      )
+    }
 
     clearPasswordRecoveryComplete()
     completionRef.current = false
@@ -172,9 +216,18 @@ export function AuthProvider({ children, client: providedClient }: AuthProviderP
       isPasswordRecovery,
       client,
       signOut,
+      signOutWarning,
       completePasswordRecovery,
     }),
-    [status, session, isPasswordRecovery, client, signOut, completePasswordRecovery],
+    [
+      status,
+      session,
+      isPasswordRecovery,
+      client,
+      signOut,
+      signOutWarning,
+      completePasswordRecovery,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

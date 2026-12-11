@@ -23,6 +23,7 @@ function authValue(
     isPasswordRecovery: options.isPasswordRecovery ?? true,
     client,
     signOut: async () => {},
+    signOutWarning: null,
     completePasswordRecovery: () => {},
   }
 }

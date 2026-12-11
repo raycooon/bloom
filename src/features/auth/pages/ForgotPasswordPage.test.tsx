@@ -20,6 +20,7 @@ function authValue(client: BloomSupabaseClient): AuthContextValue {
     isPasswordRecovery: false,
     client,
     signOut: async () => {},
+    signOutWarning: null,
     completePasswordRecovery: () => {},
   }
 }

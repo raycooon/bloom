@@ -19,7 +19,7 @@ const initialValues = { email: '', password: '' }
  * shared auth library so registration and recovery stay consistent with this screen.
  */
 export function LoginPage() {
-  const { client } = useAuth()
+  const { client, signOutWarning } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -115,6 +115,15 @@ export function LoginPage() {
       footer={footer}
     >
       <form onSubmit={handleSubmit} noValidate aria-busy={isSubmitting} className="space-y-4">
+        {signOutWarning ? (
+          <div
+            role="status"
+            className="rounded-control border border-line bg-canvas-sunken px-3 py-2 text-sm font-medium text-ink"
+          >
+            {signOutWarning}
+          </div>
+        ) : null}
+
         <TextField
           id="login-email"
           label="Email"

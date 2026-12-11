@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js'
 
 import { AuthProvider } from '@/features/auth/components/AuthProvider'
 import { useAuth } from '@/features/auth/context/auth-context'
+import { AuthError } from '@/features/auth/lib/errors'
 import type { BloomSupabaseClient } from '@/lib/supabase/client'
 
 type AuthCallback = (event: string, session: Session | null) => void
@@ -40,7 +41,10 @@ const identityLessRecoverySession = {
   access_token: tokenWith('otp', null),
 } as Session
 
-function createFakeAuthClient(initialSession: Session | null) {
+function createFakeAuthClient(
+  initialSession: Session | null,
+  options: { signOutError?: Error } = {},
+) {
   let callback: AuthCallback | null = null
   const unsubscribe = vi.fn()
 
@@ -49,12 +53,14 @@ function createFakeAuthClient(initialSession: Session | null) {
     return { data: { subscription: { unsubscribe } } }
   })
 
+  const getSession = vi.fn(async () => ({ data: { session: initialSession }, error: null }))
+  const signOut = vi.fn(async () => {
+    if (options.signOutError) throw options.signOutError
+    return { error: null }
+  })
+
   const client = {
-    auth: {
-      onAuthStateChange,
-      getSession: vi.fn(async () => ({ data: { session: initialSession }, error: null })),
-      signOut: vi.fn(async () => ({ error: null })),
-    },
+    auth: { onAuthStateChange, getSession, signOut },
   } as unknown as BloomSupabaseClient
 
   return {
@@ -64,17 +70,21 @@ function createFakeAuthClient(initialSession: Session | null) {
     },
     unsubscribe,
     onAuthStateChange,
+    getSession,
+    signOut,
   }
 }
 
 function Probe() {
-  const { status, user, isPasswordRecovery, signOut, completePasswordRecovery } = useAuth()
+  const { status, user, isPasswordRecovery, signOut, signOutWarning, completePasswordRecovery } =
+    useAuth()
 
   return (
     <div>
       <span data-testid="status">{status}</span>
       <span data-testid="user">{user?.id ?? 'none'}</span>
       <span data-testid="recovery">{String(isPasswordRecovery)}</span>
+      <span data-testid="signout-warning">{signOutWarning ?? 'none'}</span>
       <button type="button" onClick={() => void signOut()}>
         Sign out
       </button>
@@ -156,6 +166,95 @@ describe('AuthProvider', () => {
     expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated')
     expect(screen.getByTestId('recovery')).toHaveTextContent('false')
     expect(window.sessionStorage.getItem('bloom.password-recovery')).toBeNull()
+  })
+
+  it('clears recovery state and marks the session ended even when revoking fails', async () => {
+    window.localStorage.setItem('bloom.password-recovery-complete', '1:session-otp')
+    window.sessionStorage.setItem('bloom.password-recovery', '1')
+    const { client } = createFakeAuthClient(signedInSession, {
+      signOutError: new AuthError('network', 'Failed to fetch'),
+    })
+
+    render(
+      <AuthProvider client={client}>
+        <Probe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+
+    expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated')
+    expect(screen.getByTestId('recovery')).toHaveTextContent('false')
+    expect(screen.getByTestId('signout-warning')).toHaveTextContent(
+      'You are signed out on this device, but we could not reach Bloom’s server to end the session remotely.',
+    )
+    expect(window.localStorage.getItem('bloom.password-recovery-complete')).toBeNull()
+    expect(window.sessionStorage.getItem('bloom.password-recovery')).toBeNull()
+  })
+
+  it('clears the remote sign-out warning on the next sign-in', async () => {
+    const { client, emit } = createFakeAuthClient(signedInSession, {
+      signOutError: new AuthError('unknown', 'Unexpected failure'),
+    })
+
+    render(
+      <AuthProvider client={client}>
+        <Probe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    expect(screen.getByTestId('signout-warning')).not.toHaveTextContent('none')
+
+    emit('SIGNED_IN', passwordSession)
+
+    expect(screen.getByTestId('signout-warning')).toHaveTextContent('none')
+    expect(screen.getByTestId('status')).toHaveTextContent('authenticated')
+  })
+
+  it('settles to signed out when a bfcache restore has no stored session', async () => {
+    const { client, getSession } = createFakeAuthClient(passwordSession)
+
+    render(
+      <AuthProvider client={client}>
+        <Probe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+
+    getSession.mockResolvedValue({ data: { session: null }, error: null })
+    const restored = new Event('pageshow') as PageTransitionEvent
+    Object.defineProperty(restored, 'persisted', { value: true })
+
+    act(() => {
+      window.dispatchEvent(restored)
+    })
+
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('unauthenticated'))
+    expect(screen.getByTestId('recovery')).toHaveTextContent('false')
+  })
+
+  it('leaves the current session alone on a normal page show', async () => {
+    const { client, getSession } = createFakeAuthClient(passwordSession)
+
+    render(
+      <AuthProvider client={client}>
+        <Probe />
+      </AuthProvider>,
+    )
+
+    await waitFor(() => expect(screen.getByTestId('status')).toHaveTextContent('authenticated'))
+    expect(getSession).toHaveBeenCalledTimes(1)
+
+    act(() => {
+      window.dispatchEvent(new Event('pageshow'))
+    })
+
+    expect(getSession).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('status')).toHaveTextContent('authenticated')
   })
 
   it('marks a recovery session synchronously from the URL fragment', () => {

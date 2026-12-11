@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 
@@ -9,6 +9,11 @@ export interface DropdownItem {
   icon?: ReactNode
   to?: string
   onSelect?: () => void
+  /** Destructive action styling. Text stays readable in every menu state. */
+  tone?: 'default' | 'danger'
+  /** Draws a divider above this item; the divider itself is not focusable. */
+  separatorBefore?: boolean
+  disabled?: boolean
 }
 
 export interface DropdownProps {
@@ -105,44 +110,61 @@ export function Dropdown({
           )}
         >
           {items.map((item, index) => {
-            const itemClass =
-              'flex w-full items-center gap-2.5 rounded-[0.5rem] px-3 py-2 text-sm font-medium text-ink-subtle transition-colors duration-150 hover:bg-canvas-sunken hover:text-ink focus-visible:bg-canvas-sunken focus-visible:text-ink'
+            const itemClass = cn(
+              'flex w-full items-center gap-2.5 rounded-[0.5rem] px-3 py-2 text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-60',
+              item.tone === 'danger'
+                ? 'text-danger hover:bg-danger/10 focus-visible:bg-danger/10'
+                : 'text-ink-subtle hover:bg-canvas-sunken hover:text-ink focus-visible:bg-canvas-sunken focus-visible:text-ink',
+            )
 
             const setItemRef = (node: HTMLElement | null) => {
               itemRefs.current[index] = node
             }
 
+            const separator = item.separatorBefore ? (
+              <div
+                role="separator"
+                className="my-1 border-t border-line"
+                key={`${item.label}-separator`}
+              />
+            ) : null
+
             if (item.to) {
               return (
-                <NavLink
-                  key={item.label}
-                  ref={setItemRef}
-                  to={item.to}
-                  role="menuitem"
-                  className={itemClass}
-                  onClick={() => setOpen(false)}
-                >
-                  {item.icon ? <span aria-hidden="true">{item.icon}</span> : null}
-                  {item.label}
-                </NavLink>
+                <Fragment key={item.label}>
+                  {separator}
+                  <NavLink
+                    ref={setItemRef}
+                    to={item.to}
+                    role="menuitem"
+                    className={itemClass}
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.icon ? <span aria-hidden="true">{item.icon}</span> : null}
+                    {item.label}
+                  </NavLink>
+                </Fragment>
               )
             }
 
             return (
-              <button
-                key={item.label}
-                ref={setItemRef}
-                type="button"
-                role="menuitem"
-                className={itemClass}
-                onClick={() => {
-                  setOpen(false)
-                  item.onSelect?.()
-                }}
-              >
-                {item.icon ? <span aria-hidden="true">{item.icon}</span> : null}
-                {item.label}
-              </button>
+              <Fragment key={item.label}>
+                {separator}
+                <button
+                  ref={setItemRef}
+                  type="button"
+                  role="menuitem"
+                  className={itemClass}
+                  disabled={item.disabled}
+                  onClick={() => {
+                    setOpen(false)
+                    item.onSelect?.()
+                  }}
+                >
+                  {item.icon ? <span aria-hidden="true">{item.icon}</span> : null}
+                  {item.label}
+                </button>
+              </Fragment>
             )
           })}
         </div>

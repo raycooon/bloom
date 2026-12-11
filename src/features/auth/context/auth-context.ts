@@ -12,6 +12,11 @@ export interface AuthContextValue {
   isPasswordRecovery: boolean
   client: BloomSupabaseClient | null
   signOut: () => Promise<void>
+  /**
+   * Set when this device is signed out but the server could not be told. Shown on the
+   * login screen so the user is not left believing the remote session ended.
+   */
+  signOutWarning: string | null
   /** Ends the recovery-only UI state while keeping the now-updated session signed in. */
   completePasswordRecovery: () => void
 }

@@ -14,6 +14,7 @@ function authValue(status: AuthStatus): AuthContextValue {
     isPasswordRecovery: false,
     client: null,
     signOut: async () => {},
+    signOutWarning: null,
     completePasswordRecovery: () => {},
   }
 }

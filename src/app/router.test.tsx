@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
@@ -32,6 +33,7 @@ function createFakeClient(session: Session | null): BloomSupabaseClient {
     auth: {
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
       getSession: async () => ({ data: { session }, error: null }),
+      signOut: async () => ({ error: null }),
     },
   } as unknown as BloomSupabaseClient
 }
@@ -215,5 +217,37 @@ describe('app routes', () => {
     expect(
       screen.queryByRole('heading', { level: 1, name: 'Page not found' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('signs out from the account menu and refuses the protected page on Back', async () => {
+    const user = userEvent.setup()
+    const router = createMemoryRouter(appRoutes, {
+      initialEntries: ['/', '/friends'],
+      initialIndex: 1,
+    })
+
+    render(
+      <AuthProvider client={createFakeClient(SESSION)}>
+        <RouterProvider router={router} />
+      </AuthProvider>,
+    )
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Friends' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Open account menu for Maya' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Sign out' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument()
+
+    // Back returns to the dashboard entry, which the guard must turn away again.
+    await act(async () => {
+      await router.navigate(-1)
+    })
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/login')
+    expect(screen.queryByRole('navigation', { name: 'Primary' })).not.toBeInTheDocument()
   })
 })
